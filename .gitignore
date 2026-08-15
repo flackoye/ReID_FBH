@@ -1,0 +1,31 @@
+# Private application document
+终稿.docx
+
+# Datasets and archives
+MoRe/
+BikePerson/
+
+
+# Generated document review
+.codex_doc_review/
+
+# Training artifacts
+outputs/
+logs/
+weights/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
