@@ -8,6 +8,7 @@ BikePerson/
 
 # Generated document review
 .codex_doc_review/
+paper/
 
 # Training artifacts
 outputs/
@@ -29,3 +30,6 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Read-only upstream repositories
+external/
