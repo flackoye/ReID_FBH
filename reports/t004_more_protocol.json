@@ -1,0 +1,162 @@
+{
+  "protocol_name": "MORE-A2B-PERPAIR-v1",
+  "source_split": "test_files.txt",
+  "paper_fact": "For each camera pair, one camera is probe/query and the other is gallery.",
+  "implementation_choices": {
+    "direction": "camA_to_camB",
+    "evaluation_scope": "within_each_pair",
+    "distractors_included": false,
+    "pair_metric_aggregation": "not_fixed_report_each_pair_first"
+  },
+  "totals": {
+    "query_images": 3659,
+    "gallery_images": 3450,
+    "identity_count": 1914,
+    "pair_count": 6
+  },
+  "pairs": {
+    "pair01": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 137,
+      "gallery_images": 139,
+      "identity_count": 74,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 5,
+        "mean": 1.8514
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 5,
+        "mean": 1.8784
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair01/query.txt",
+      "gallery_manifest": "protocols/more/pair01/gallery.txt"
+    },
+    "pair02": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 55,
+      "gallery_images": 63,
+      "identity_count": 27,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 5,
+        "mean": 2.037
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 5,
+        "mean": 2.3333
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair02/query.txt",
+      "gallery_manifest": "protocols/more/pair02/gallery.txt"
+    },
+    "pair03": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 84,
+      "gallery_images": 81,
+      "identity_count": 34,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 6,
+        "mean": 2.4706
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 5,
+        "mean": 2.3824
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair03/query.txt",
+      "gallery_manifest": "protocols/more/pair03/gallery.txt"
+    },
+    "pair04": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 1251,
+      "gallery_images": 1152,
+      "identity_count": 831,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 8,
+        "mean": 1.5054
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 10,
+        "mean": 1.3863
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair04/query.txt",
+      "gallery_manifest": "protocols/more/pair04/gallery.txt"
+    },
+    "pair05": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 1394,
+      "gallery_images": 1292,
+      "identity_count": 577,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 8,
+        "mean": 2.4159
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 10,
+        "mean": 2.2392
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair05/query.txt",
+      "gallery_manifest": "protocols/more/pair05/gallery.txt"
+    },
+    "pair06": {
+      "query_camera": "camA",
+      "gallery_camera": "camB",
+      "query_images": 738,
+      "gallery_images": 723,
+      "identity_count": 371,
+      "query_images_per_identity": {
+        "minimum": 1,
+        "maximum": 11,
+        "mean": 1.9892
+      },
+      "gallery_images_per_identity": {
+        "minimum": 1,
+        "maximum": 8,
+        "mean": 1.9488
+      },
+      "all_query_identities_have_gallery_matches": true,
+      "query_manifest": "protocols/more/pair06/query.txt",
+      "gallery_manifest": "protocols/more/pair06/gallery.txt"
+    }
+  },
+  "example_pid_3579": {
+    "pair": "pair01",
+    "query_images": [
+      "pair01/camA/camA_id_03579_num_001.png",
+      "pair01/camA/camA_id_03579_num_002.png"
+    ],
+    "correct_gallery_images": [
+      "pair01/camB/camB_id_03579_num_001.png"
+    ]
+  },
+  "validation": {
+    "missing_source_images": 0,
+    "duplicate_manifest_paths": 0,
+    "cross_pair_identity_count": 0,
+    "cross_pair_identity_ids": [],
+    "all_query_identities_have_gallery_matches": true
+  },
+  "known_ambiguities": [
+    "The paper does not state which side is probe: camA or camB.",
+    "The paper does not state how six pair-level metrics are aggregated.",
+    "The dataset package does not include official evaluation code.",
+    "The global mapping from pair-local camera labels to ten physical cameras is unknown."
+  ]
+}
