@@ -1,0 +1,79 @@
+{
+  "experiment": "vit-token-flow-lab-v1",
+  "scope": "patch embedding through one self-attention sublayer",
+  "environment": {
+    "torch_version": "2.6.0+cu124",
+    "torch_cuda_runtime": "12.4",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 3050 4GB Laptop GPU"
+  },
+  "configuration": {
+    "batch_size": 2,
+    "image_height": 256,
+    "image_width": 128,
+    "patch_size": 8,
+    "embedding_dim": 384,
+    "num_heads": 6,
+    "dimension_per_head": 64
+  },
+  "shapes": {
+    "images": [
+      2,
+      3,
+      256,
+      128
+    ],
+    "patch_grid": [
+      2,
+      384,
+      32,
+      16
+    ],
+    "patch_tokens": [
+      2,
+      512,
+      384
+    ],
+    "tokens_with_cls": [
+      2,
+      513,
+      384
+    ],
+    "positioned_tokens": [
+      2,
+      513,
+      384
+    ],
+    "attention_output": [
+      2,
+      513,
+      384
+    ],
+    "attention_weights": [
+      2,
+      6,
+      513,
+      513
+    ],
+    "encoded_tokens": [
+      2,
+      513,
+      384
+    ],
+    "cls_feature": [
+      2,
+      384
+    ]
+  },
+  "checks": {
+    "expected_patch_count": 512,
+    "actual_patch_count": 512,
+    "token_count_after_cls": 513,
+    "attention_rows_sum_to_one_max_error": 2.384185791015625e-07,
+    "patch_embedding_gradient_nonzero": true,
+    "cls_token_gradient_nonzero": true,
+    "position_embedding_gradient_nonzero": true
+  },
+  "artificial_loss": 0.0025527076795697212,
+  "peak_cuda_memory_mib": 87.82
+}
