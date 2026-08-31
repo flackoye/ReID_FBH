@@ -1,9 +1,9 @@
 # ReID_FBH 项目状态
 
-> 状态日期：2026-08-27
+> 状态日期：2026-08-31
 > 当前分支：`main`
-> 当前已提交项目 commit：`b670985`
-> 当前研究闸门：G0（协议、环境与 baseline 链路尚未全部通过）
+> 当前已提交项目 commit：`59d81d0`
+> 当前研究闸门：G0 已通过；T007/G1 尚未发布
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
 
@@ -54,7 +54,7 @@
 - torchvision 0.21.0+cu124；
 - RTX 3050 4GB 可运行 CUDA 运算。
 
-重要限制：这只证明 PyTorch/CUDA 可用，不代表 TransReID 已就绪。当前环境仍缺 `timm`、`yacs`、`opencv-python`，也没有预训练权重。
+重要限制：T003 当时只证明 PyTorch/CUDA 可用，不代表 TransReID 已就绪。兼容依赖、源码来源、预训练权重、数据/评测和单批次训练链路后续分别由 T006-A～D 关闭。
 
 ### T004：MoRe A→B per-pair 协议 v1
 
@@ -68,19 +68,11 @@
 - 当前主协议不含 distractor；
 - manifest 路径有效且可稳定重建。
 
-遗留：聚合规则、train-dev 划分和 distractor 到 pair 的映射必须在 T006 形成协议 v2；T004 不能单独支撑论文主表数字。
-
-## 3. 当前任务
+遗留：聚合规则和 train-derived dev 划分必须在 T006 形成协议 v2；T004 不能单独支撑论文主表数字。Distractor 不进入 clean v2，其 pair 映射留到后续独立压力实验。
 
 ### T005：从图像到 Self-Attention 的最小 ViT 实验
 
-状态：验收通过，待用户提交。
-
-现有文件：
-
-- `tools/vit_token_lab.py`；
-- `reports/t005_vit_token_lab.json`；
-- `docs/tasks/T005.md`。
+状态：通过，已提交 `59d81d0`。
 
 已确认：
 
@@ -90,30 +82,73 @@
 - 用户能够区分 artificial loss、梯度连通与 ReID 性能证据；
 - 已将 patch embedding、CLS、position embedding、Block/Attention 和 global CLS 输出映射到 TransReID 源码。
 
-T006 尚未发布；待用户提交 T005 并提供 commit 后激活。
+## 3. 当前任务
+
+### T006：MoRe + TransReID baseline 就绪闸门
+
+状态：通过；T006-A、T006-B、T006-C、T006-D 证据已全部通过，正在由用户完成唯一的最终 Git 交接。
+
+任务文件：`docs/tasks/T006.md`。
+
+本任务按四个检查点顺序执行：
+
+1. 上游来源、兼容依赖与预训练权重；
+2. train-derived dev split 与 `MORE-A2B-PERPAIR-v2`；
+3. MoRe loader 与人工验证 evaluator；
+4. S001 单批次 forward/backward/eval 与 profiling。
+
+T006 通过前不发布 T007，不运行完整 baseline，也不对 official test 调参。
+
+T006-A 已验收事实：
+
+- 上游 commit、远端和 MIT 许可证已重新核验；
+- 89 个必要跟踪文件进入 `third_party/TransReID/`，排除无关展示图和大型 keypoint 文本；
+- 唯一本地源码差异为 `torch._six` 到 `collections.abc.Iterable` 的兼容替换；
+- 已冻结 PyTorch 2.6.0+cu124、torchvision 0.21.0+cu124 和 yacs 0.1.8；当前项目入口不需要 `timm` 或 `opencv-python`；
+- 官方 DeiT-Small 权重为 89,795,170 字节，SHA256 为 `649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09`；
+- 三个代表性权重张量逐值匹配，position embedding 调整为 `[1,129,384]`，没有 loader 错误行；
+- DeiT-Small global 在 `cuda` 上构建并前向成功，输出有限的 `[1,384]` 特征，JPM/SIE 均关闭；
+- 证据：`reports/t006_environment.json`。这证明基座初始化链路可运行，不证明模型已经完成 ReID 训练或具有检索性能。
+
+T006-B 已验收事实：
+
+- 官方 train 被确定性划分为 1,529 个 train IDs 和 384 个 dev IDs，official test 保持 1,914 IDs；
+- 基础 seed 为 42，pair01～pair06 的实际选择 seed 为 43～48，均写入元数据；
+- train/dev、dev/test、train/test PID 交集均为空，路径、重复项、相机覆盖和 gallery 正样本检查均通过；
+- 30 个磁盘 manifest、元数据和报告可由官方 split 文件完整重建，named manifest SHA256 为 `9957e7d043c649f9aa21bd6608ce38f39cf330fba466edcf92cc22e29ba2d23b`；
+- official query/gallery 与 T004 v1 一致；用户在 `reid_fbh` 中完成重建、磁盘 `--check` 和 18 项单元测试，全部通过；
+- B006（train-derived dev split）关闭。
+
+T006-C 已验收事实：
+
+- 项目自有 MoRe Dataset/DataLoader、train-only PID relabel、PK sampler 和确定性 dev/official loader 已实现；
+- 真实 train batch 为 `[4,3,256,128]`，2 个 PID 各 2 张，所有 metadata 与图像对齐、数值有限；
+- evaluator 只在同 pair 内检索，per-pair、query-weighted 和 pair-macro 聚合已由用户手算与程序样例双重验证；
+- query 加权 Rank-1/mAP 为 `2/3`、`5/6`，pair 宏平均为 `1/2`、`3/4`；
+- 用户运行真实数据审计、人工 evaluator 审计和 10 项针对性测试，全部通过；official test 没有用于指标计算或调参。
+
+T006-D 已验收事实：
+
+- S001 在 `cuda:0` 完成真实 batch 的 DeiT-Small global forward、ID/triplet loss、backward 和一次 Adam step，关键梯度、loss 和 dev feature 全部有限；
+- tiny dev 覆盖六 pair、每 pair 两个 PID，共 23 query/20 gallery，同 pair evaluator 完整运行；指标只是 smoke，不得进入论文表格；
+- CUDA 峰值 allocated/reserved 为 `460.90/568.00 MiB`，Adam step 是最高点；batch 4 在本地可行，单 epoch 纯计算下界粗测约 9.09 分钟；
+- T007 完整训练优先服务器，暂定至少 8 GiB、12 GiB 更稳妥，目标服务器仍须先复验 smoke；
+- 用户已解释梯度、smoke 指标证据边界与本地/服务器分工；最终 34 项 T006-B/C/D 合并测试全部通过。
 
 ## 4. G0 阻塞清单
 
 | ID | 阻塞 | 影响 | 计划处理 |
 |---|---|---|---|
-| B001 | 缺少 `timm/yacs/opencv-python` | 基座不能导入 | T006 |
-| B002 | 缺少可追溯预训练权重 | baseline 不能按预训练方案启动 | T006 |
-| B003 | 没有 MoRe Dataset/DataLoader 接口 | 无法训练 | T006 |
-| B004 | 没有经过人工样例验证的 evaluator | 指标不可信 | T006 |
-| B005 | 六 pair 聚合尚未冻结 | 不能稳定形成主结果 | T006 |
-| B006 | 没有 train-derived dev split | 容易对官方 test 调参 | T006 |
-| B007 | 上游代码当前位于被忽略的 `external/` | 本仓库不可独立复现 | T006 决定引入方式 |
-| B008 | 没有显存/吞吐 profiling | 无法合理租服务器 | T006/T007 |
+| B001 | 已关闭：最小依赖已冻结，`torch._six` 兼容补丁通过检查 | — | T006-A 通过 |
+| B002 | 已关闭：官方预训练权重来源、大小、SHA256 与加载结果完整 | — | T006-A 通过 |
+| B003 | 已关闭：MoRe Dataset/DataLoader、PK sampler 与 metadata 对齐已通过真实 batch 审计 | — | T006-C 通过 |
+| B004 | 已关闭：evaluator 已通过人工手算样例与负向测试 | — | T006-C 通过 |
+| B005 | 已关闭：per-pair、query-weighted 与 pair-macro 聚合已冻结并验证 | — | T006-C 通过 |
+| B006 | 已关闭：train-derived dev split 与协议 v2 已确定性冻结并通过用户复验 | — | T006-B 通过 |
+| B007 | 已关闭：89 文件 vendor snapshot、MIT 许可证、commit 与本地补丁已记录 | — | T006-A 通过 |
+| B008 | 已关闭：S001 已记录分阶段显存、单步耗时和算力建议 | — | T006-D 通过 |
 
 ## 5. 近期任务队列
-
-### T005：最小 ViT 学习实验
-
-类型：L+E。
-
-完成后必须证明：用户能够解释主要 shape，预测一次单变量变化，并指出概念在 TransReID 源码中的位置。
-
-禁止扩展：完整 ViT、语言模型高级模块、ReID 正式训练。
 
 ### T006：MoRe + TransReID baseline 就绪闸门
 
@@ -174,21 +209,20 @@ T006 尚未发布；待用户提交 T005 并提供 commit 后激活。
 | 数据基本理解 | 已建立 | 能解释 PID、pair、query/gallery、distractor |
 | 数据完整性 | 已验证 | 文件与身份统计完成 |
 | CUDA | 已验证 | 最小矩阵运算成功 |
-| 基座依赖 | 未完成 | 缺少三个必要包与权重 |
-| MoRe loader | 未开始 | T006 |
-| 指标实现 | 未开始 | T006 |
-| dev split | 未开始 | T006 |
+| 基座来源与依赖 | 已验证 | vendor、许可证、兼容补丁、最小依赖与预训练权重已通过 T006-A |
+| MoRe loader | 已验证 | T006-C：真实 train/dev batch、PK 采样、relabel 与 metadata 对齐通过 |
+| 指标实现 | 已验证 | T006-C：同 pair 检索、多正样本 AP 和两种聚合通过手算与测试 |
+| dev split | 已验证 | T006-B：1,529 train IDs / 384 dev IDs，确定性重建通过 |
+| 单批次端到端链路 | 已验证 | T006-D：cuda forward/loss/backward/Adam step/tiny-dev eval 通过 |
 | baseline | 0 个 | 尚无论文实验结果 |
 | 遮挡现象证据 | 0 | 尚未运行诊断 |
 | 方法证据 | 0 | 不允许声称有效 |
-| 创新性判断 | 初步高风险 | 已发现直接近邻，尚未完成全文矩阵 |
+| 创新性判断 | 初步高风险 | AMLFF-Net 等构成碰撞预警；用户尚未阅读，全文矩阵留待 T009 |
 | 多模态 | 未激活 | 不在当前主线 |
 
 ## 7. 下一次状态更新条件
 
-用户提交 T005 并提供 commit 后：
+用户完成并回传 T006 最终 commit 后：
 
-- 记录 T005 commit；
-- 激活并发布 T006；
-- 不再插入新的独立基础学习任务；
-- 后续基础知识写入对应研究任务的“学习方向”。
+- 核对 commit 范围与工作树状态，记录最终 commit；
+- 再按权威文档发布 T007，不在提交前开始完整 baseline。

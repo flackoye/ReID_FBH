@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "task": "T006-A",
+  "check_kind": "environment_and_pretrained_weight_readiness",
+  "generated_at_utc": "2026-08-28T07:03:26.825781+00:00",
+  "repository_root": "E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH",
+  "python": {
+    "executable": "E:\\Anaconda\\envs\\reid_fbh\\python.exe",
+    "version": "3.10.20",
+    "platform": "Windows-10-10.0.22631-SP0"
+  },
+  "packages": {
+    "torch": {
+      "installed": true,
+      "version": "2.6.0+cu124"
+    },
+    "torchvision": {
+      "installed": true,
+      "version": "0.21.0+cu124"
+    },
+    "yacs": {
+      "installed": true,
+      "version": "0.1.8"
+    },
+    "timm_optional_legacy": {
+      "installed": false,
+      "version": null
+    },
+    "opencv_optional_unneeded": {
+      "installed": false,
+      "version": null
+    }
+  },
+  "vendor": {
+    "path": "E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\third_party\\TransReID",
+    "exists": true,
+    "upstream_url": "https://github.com/damo-cv/TransReID.git",
+    "upstream_commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+    "provenance_file_exists": true,
+    "license_file_exists": true
+  },
+  "weight": {
+    "official_url": "https://dl.fbaipublicfiles.com/deit/deit_small_distilled_patch16_224-649709d9.pth",
+    "path": "E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\weights\\deit_small_distilled_patch16_224-649709d9.pth",
+    "exists": true,
+    "size_bytes": 89795170,
+    "sha256": "649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09",
+    "load_verification": {
+      "checkpoint_top_level_keys": [
+        "accuracy",
+        "epoch",
+        "model"
+      ],
+      "source_tensor_count": 155,
+      "loader_output": [
+        "distill need to choose right cls token in the pth",
+        "Resized position embedding from size:torch.Size([1, 197, 384]) to size: torch.Size([1, 129, 384]) with height:16 width: 8"
+      ],
+      "loader_error_lines": [],
+      "sentinel_exact_matches": {
+        "patch_embed.proj.weight": true,
+        "blocks.0.attn.qkv.weight": true,
+        "blocks.11.mlp.fc2.weight": true
+      },
+      "sentinel_changed_from_initialization": {
+        "patch_embed.proj.weight": true,
+        "blocks.0.attn.qkv.weight": true,
+        "blocks.11.mlp.fc2.weight": true
+      },
+      "position_embedding_shape_after_resize": [
+        1,
+        129,
+        384
+      ],
+      "passed": true
+    }
+  },
+  "model_check": {
+    "constructed": true,
+    "forward_passed": true,
+    "frozen_config": {
+      "name": "transformer",
+      "transformer_type": "deit_small_patch16_224_TransReID",
+      "image_size": [
+        256,
+        128
+      ],
+      "stride_size": [
+        16,
+        16
+      ],
+      "jpm": false,
+      "sie_camera": false,
+      "sie_view": false,
+      "neck_feature": "after",
+      "num_classes_for_construction": 1913,
+      "embedding_dim": 384
+    },
+    "parameters": {
+      "total": 22759912,
+      "trainable": 22759528
+    },
+    "device": "cuda",
+    "input_shape": [
+      1,
+      3,
+      256,
+      128
+    ],
+    "feature_shape": [
+      1,
+      384
+    ],
+    "feature_finite": true
+  },
+  "blockers": [],
+  "torch_runtime": {
+    "version": "2.6.0+cu124",
+    "compiled_cuda": "12.4",
+    "cuda_available": true,
+    "cudnn_version": 90100,
+    "gpu_count": 1,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+        "total_memory_bytes": 4294508544
+      }
+    ]
+  },
+  "overall_status": "pass"
+}

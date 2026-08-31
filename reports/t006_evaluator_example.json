@@ -1,0 +1,121 @@
+{
+  "task": "T006-C",
+  "kind": "hand-calculable evaluator audit; not a model experiment",
+  "input": {
+    "query_features": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        10.0
+      ]
+    ],
+    "query_pids": [
+      10,
+      20,
+      21
+    ],
+    "query_pairs": [
+      1,
+      2,
+      2
+    ],
+    "gallery_features": [
+      [
+        0.10000000149011612
+      ],
+      [
+        0.20000000298023224
+      ],
+      [
+        0.10000000149011612
+      ],
+      [
+        9.899999618530273
+      ],
+      [
+        5.0
+      ]
+    ],
+    "gallery_pids": [
+      99,
+      10,
+      20,
+      21,
+      99
+    ],
+    "gallery_pairs": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "distance": "absolute difference in this one-dimensional example"
+  },
+  "result": {
+    "metric": "euclidean",
+    "expected_pairs": [
+      1,
+      2
+    ],
+    "pairs": {
+      "pair01": {
+        "num_queries": 1,
+        "num_gallery": 2,
+        "rank1": 0.0,
+        "mAP": 0.5,
+        "queries": [
+          {
+            "query_index": 0,
+            "pid": 10,
+            "rank1": 0.0,
+            "ap": 0.5,
+            "positive_ranks": [
+              2
+            ]
+          }
+        ]
+      },
+      "pair02": {
+        "num_queries": 2,
+        "num_gallery": 3,
+        "rank1": 1.0,
+        "mAP": 1.0,
+        "queries": [
+          {
+            "query_index": 1,
+            "pid": 20,
+            "rank1": 1.0,
+            "ap": 1.0,
+            "positive_ranks": [
+              1
+            ]
+          },
+          {
+            "query_index": 2,
+            "pid": 21,
+            "rank1": 1.0,
+            "ap": 1.0,
+            "positive_ranks": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "query_weighted": {
+      "num_queries": 3,
+      "rank1": 0.6666666666666666,
+      "mAP": 0.8333333333333334
+    },
+    "macro": {
+      "num_pairs": 2,
+      "rank1": 0.5,
+      "mAP": 0.75
+    }
+  }
+}

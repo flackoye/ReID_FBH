@@ -1,0 +1,16 @@
+pair03/camA/camA_id_03722_num_001.png
+pair03/camA/camA_id_03722_num_002.png
+pair03/camA/camA_id_03737_num_001.png
+pair03/camA/camA_id_03737_num_002.png
+pair03/camA/camA_id_03737_num_003.png
+pair03/camA/camA_id_03738_num_001.png
+pair03/camA/camA_id_03738_num_002.png
+pair03/camA/camA_id_03738_num_003.png
+pair03/camA/camA_id_03745_num_001.png
+pair03/camA/camA_id_03745_num_002.png
+pair03/camA/camA_id_03745_num_003.png
+pair03/camA/camA_id_03745_num_004.png
+pair03/camA/camA_id_03747_num_001.png
+pair03/camA/camA_id_03747_num_002.png
+pair03/camA/camA_id_03747_num_003.png
+pair03/camA/camA_id_03774_num_001.png

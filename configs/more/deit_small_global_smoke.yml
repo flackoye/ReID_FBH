@@ -1,0 +1,45 @@
+MODEL:
+  DEVICE: "cuda"
+  NAME: "transformer"
+  PRETRAIN_CHOICE: "imagenet"
+  PRETRAIN_PATH: "weights/deit_small_distilled_patch16_224-649709d9.pth"
+  NECK: "bnneck"
+  ID_LOSS_TYPE: "softmax"
+  ID_LOSS_WEIGHT: 1.0
+  TRIPLET_LOSS_WEIGHT: 1.0
+  METRIC_LOSS_TYPE: "triplet"
+  IF_LABELSMOOTH: "on"
+  COS_LAYER: false
+  DROP_PATH: 0.1
+  DROP_OUT: 0.0
+  ATT_DROP_RATE: 0.0
+  TRANSFORMER_TYPE: "deit_small_patch16_224_TransReID"
+  STRIDE_SIZE: [16, 16]
+  JPM: false
+  SIE_CAMERA: false
+  SIE_VIEW: false
+
+INPUT:
+  SIZE_TRAIN: [256, 128]
+  SIZE_TEST: [256, 128]
+
+DATALOADER:
+  NUM_WORKERS: 0
+  SAMPLER: "softmax_triplet"
+  NUM_INSTANCE: 2
+
+SOLVER:
+  OPTIMIZER_NAME: "Adam"
+  BASE_LR: 0.0003
+  MARGIN: 0.3
+  WEIGHT_DECAY: 0.0005
+  WEIGHT_DECAY_BIAS: 0.0005
+  IMS_PER_BATCH: 4
+  SEED: 42
+
+TEST:
+  IMS_PER_BATCH: 4
+  RE_RANKING: false
+  NECK_FEAT: "after"
+  FEAT_NORM: "yes"
+

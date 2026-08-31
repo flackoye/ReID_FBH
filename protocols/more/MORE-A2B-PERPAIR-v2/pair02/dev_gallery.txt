@@ -1,0 +1,11 @@
+pair02/camB/camB_id_03786_num_001.png
+pair02/camB/camB_id_03786_num_002.png
+pair02/camB/camB_id_03786_num_003.png
+pair02/camB/camB_id_03804_num_001.png
+pair02/camB/camB_id_03804_num_002.png
+pair02/camB/camB_id_03804_num_003.png
+pair02/camB/camB_id_03812_num_001.png
+pair02/camB/camB_id_03814_num_001.png
+pair02/camB/camB_id_03814_num_002.png
+pair02/camB/camB_id_03826_num_001.png
+pair02/camB/camB_id_03826_num_002.png

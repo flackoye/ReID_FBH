@@ -1,0 +1,220 @@
+{
+  "task": "T006-C",
+  "kind": "real-data loader audit; not a model experiment",
+  "seed": 42,
+  "environment": {
+    "python_torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "device": "cpu"
+  },
+  "configuration": {
+    "image_size": [
+      256,
+      128
+    ],
+    "identities_per_batch": 2,
+    "instances_per_identity": 2,
+    "eval_batch_size": 4,
+    "num_workers": 0,
+    "official_test_metrics_computed": false
+  },
+  "dataset_counts": {
+    "train": {
+      "images": 5615,
+      "identities": 1529
+    },
+    "dev_query": {
+      "images": 738,
+      "identities": 384
+    },
+    "dev_gallery": {
+      "images": 679,
+      "identities": 384
+    },
+    "official_query": {
+      "images": 3659,
+      "identities": 1914
+    },
+    "official_gallery": {
+      "images": 3450,
+      "identities": 1914
+    }
+  },
+  "batches": {
+    "train": {
+      "image_shape": [
+        4,
+        3,
+        256,
+        128
+      ],
+      "image_dtype": "torch.float32",
+      "image_min": -4.590487003326416,
+      "image_max": 4.220885276794434,
+      "finite": true,
+      "field_lengths": {
+        "images": 4,
+        "pids": 4,
+        "original_pids": 4,
+        "cameras": 4,
+        "pair_ids": 4,
+        "paths": 4
+      },
+      "samples": [
+        {
+          "pid": 1506,
+          "original_pid": 3765,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 3,
+          "relative_path": "pair03/camA/camA_id_03765_num_002.png"
+        },
+        {
+          "pid": 1506,
+          "original_pid": 3765,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 3,
+          "relative_path": "pair03/camA/camA_id_03765_num_003.png"
+        },
+        {
+          "pid": 289,
+          "original_pid": 746,
+          "camera_id": 1,
+          "camera": "B",
+          "pair_id": 4,
+          "relative_path": "pair04/camB/camB_id_00746_num_001.png"
+        },
+        {
+          "pid": 289,
+          "original_pid": 746,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 4,
+          "relative_path": "pair04/camA/camA_id_00746_num_001.png"
+        }
+      ]
+    },
+    "dev_query": {
+      "image_shape": [
+        4,
+        3,
+        256,
+        128
+      ],
+      "image_dtype": "torch.float32",
+      "image_min": -2.1179039478302,
+      "image_max": 2.640000104904175,
+      "finite": true,
+      "field_lengths": {
+        "images": 4,
+        "pids": 4,
+        "original_pids": 4,
+        "cameras": 4,
+        "pair_ids": 4,
+        "paths": 4
+      },
+      "samples": [
+        {
+          "pid": 3583,
+          "original_pid": 3583,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 1,
+          "relative_path": "pair01/camA/camA_id_03583_num_001.png"
+        },
+        {
+          "pid": 3583,
+          "original_pid": 3583,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 1,
+          "relative_path": "pair01/camA/camA_id_03583_num_002.png"
+        },
+        {
+          "pid": 3591,
+          "original_pid": 3591,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 1,
+          "relative_path": "pair01/camA/camA_id_03591_num_001.png"
+        },
+        {
+          "pid": 3591,
+          "original_pid": 3591,
+          "camera_id": 0,
+          "camera": "A",
+          "pair_id": 1,
+          "relative_path": "pair01/camA/camA_id_03591_num_002.png"
+        }
+      ]
+    },
+    "dev_gallery": {
+      "image_shape": [
+        4,
+        3,
+        256,
+        128
+      ],
+      "image_dtype": "torch.float32",
+      "image_min": -2.1179039478302,
+      "image_max": 2.640000104904175,
+      "finite": true,
+      "field_lengths": {
+        "images": 4,
+        "pids": 4,
+        "original_pids": 4,
+        "cameras": 4,
+        "pair_ids": 4,
+        "paths": 4
+      },
+      "samples": [
+        {
+          "pid": 3583,
+          "original_pid": 3583,
+          "camera_id": 1,
+          "camera": "B",
+          "pair_id": 1,
+          "relative_path": "pair01/camB/camB_id_03583_num_001.png"
+        },
+        {
+          "pid": 3583,
+          "original_pid": 3583,
+          "camera_id": 1,
+          "camera": "B",
+          "pair_id": 1,
+          "relative_path": "pair01/camB/camB_id_03583_num_002.png"
+        },
+        {
+          "pid": 3591,
+          "original_pid": 3591,
+          "camera_id": 1,
+          "camera": "B",
+          "pair_id": 1,
+          "relative_path": "pair01/camB/camB_id_03591_num_001.png"
+        },
+        {
+          "pid": 3591,
+          "original_pid": 3591,
+          "camera_id": 1,
+          "camera": "B",
+          "pair_id": 1,
+          "relative_path": "pair01/camB/camB_id_03591_num_002.png"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "train_shape_is_4x3x256x128": true,
+    "train_pk_is_2x2": true,
+    "train_relabel_is_contiguous": true,
+    "dev_query_uses_original_pid": true,
+    "dev_gallery_uses_original_pid": true,
+    "dev_query_is_camera_a": true,
+    "dev_gallery_is_camera_b": true,
+    "all_batches_are_finite": true,
+    "all_batch_fields_align": true,
+    "dev_query_order_matches_manifest": true,
+    "dev_gallery_order_matches_manifest": true
+  }
+}
