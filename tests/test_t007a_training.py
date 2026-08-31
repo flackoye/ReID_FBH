@@ -11,7 +11,9 @@ import torch
 
 from reid_fbh.data import make_more_transform
 from reid_fbh.training.checkpoint import (
+    capture_rng_state,
     load_training_checkpoint,
+    restore_rng_state,
     save_training_checkpoint,
 )
 from reid_fbh.training.config import (
@@ -183,6 +185,13 @@ class CheckpointResumeTestCase(unittest.TestCase):
                     expected_protocol_sha256="b",
                     expected_experiment_id="S002",
                 )
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA map-location regression")
+    def test_restore_accepts_cpu_rng_state_moved_to_cuda_by_map_location(self) -> None:
+        state = capture_rng_state()
+        state["torch_cpu"] = state["torch_cpu"].cuda()
+        state["torch_cuda"] = [device_state.cuda() for device_state in state["torch_cuda"]]
+        restore_rng_state(state)
 
 
 class TrainingLoopTestCase(unittest.TestCase):

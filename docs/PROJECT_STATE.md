@@ -2,7 +2,7 @@
 
 > 状态日期：2026-08-31
 > 当前分支：`main`
-> 当前已提交项目 commit：`b7a9778`
+> 当前已提交项目 commit：`7359e39`
 > 当前研究闸门：G0 已通过；T007 正在执行 G1
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
@@ -137,7 +137,7 @@ T006-D 已验收事实：
 
 ### T007：首个可信 DeiT-Small global baseline
 
-状态：进行中；2026-08-31 发布，T007-A 已通过本地验证，等待 Git 交接后进入 T007-B/S002。
+状态：进行中；T007-A 已提交 `7359e39`，T007-B/S002 已通过，等待 Git 交接后进入 T007-C。
 
 任务文件：`docs/tasks/T007.md`。
 
@@ -160,6 +160,25 @@ T007-A 已确认：
 - 独立评测入口复用同-pair evaluator，official test 需要显式冻结确认；
 - 44 项 T006-B/C/D + T007-A 测试通过；真实预训练模型构造为 384 维、1,529 类且 JPM/SIE/re-ranking 关闭；
 - 证据：`reports/t007a_infrastructure.json`。该结果不证明 S002、完整训练收敛或 baseline 性能。
+
+T007-B 已确认：
+
+- 固定 2P2K 共 4 张真实 MoRe train 图像，使用确定性预处理；
+- 共 60 个真实 optimizer updates，第 30 步后通过磁盘 checkpoint 重建并恢复全部训练状态；
+- 末 5 步/前 5 步平均 loss 比不高于 0.5，末 5 步 ID accuracy 不低于 0.75；
+- 检查 patch embedding、分类器、完整恢复和独立 checkpoint 加载；
+- 结果只属于 S002 工程 smoke，不计算 dev/official 指标，不进入论文主表。
+
+S002 首次运行在 step 30 后因 RNG state 被 `map_location=cuda` 移到 GPU 而阻塞；前 30 步 loss/accuracy 正常，但未完成恢复和后 30 步，因此不能验收。失败证据保留在 `reports/t007_s002.json`。修复仅在恢复时把 CPU/CUDA generator state 转回 CPU ByteTensor，没有改变模型、样本、loss、optimizer、步数或通过阈值。
+
+S002 retry1 已通过，证据为 `reports/t007_s002_retry1.json`：
+
+- 固定 2P2K batch 为 `[4, 3, 256, 128]`，60 次 optimizer update 的 loss 均有限；
+- 前 5 步平均总 loss 为 `6.081030`，末 5 步为 `0.000002146`，比值为 `3.53e-7`；末 5 步平均 ID accuracy 为 `1.0`；
+- patch embedding、分类器和完整模型参数均发生变化；
+- 第 30 步恢复后的 model、optimizer、scheduler、AMP scaler 与 Python/CPU/CUDA RNG 状态逐项一致；
+- 最终 checkpoint 的独立严格加载与 step 60 模型逐值一致；本地峰值 allocated 显存为 `720.64 MiB`；
+- 该结果只关闭本地 overfit/resume smoke，不证明 full-dev、official test、batch-64 服务器可行性或方法效果。
 
 ## 4. G0 阻塞清单
 
@@ -231,7 +250,7 @@ T007-A 已确认：
 
 ## 7. 下一次状态更新条件
 
-用户提交 T007-A 后：
+用户提交 T007-B/S002 检查点后：
 
-- AI 实现并发布 S002 的唯一用户运行命令与预测问题；
-- S002 通过前不核验或租用服务器，不运行完整 baseline。
+- 进入 T007-C，先确认使用身边服务器还是租用平台，并收集 GPU、显存、系统、SSH、磁盘、权限和计费事实；
+- 资源确认后再生成该平台唯一的迁移与 S003 操作步骤；S003 通过前不启动 E001～E003。

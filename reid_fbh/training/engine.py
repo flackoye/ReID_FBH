@@ -89,35 +89,72 @@ def train_one_epoch(
     totals = {"id_loss": 0.0, "triplet_loss": 0.0, "total_loss": 0.0, "correct": 0}
     images_seen = 0
     steps = 0
+    amp_overflow_retries = 0
     for steps, batch in enumerate(loader, start=1):
         images = batch["images"].to(device, non_blocking=True)
         pids = batch["pids"].to(device, non_blocking=True)
-        optimizer.zero_grad(set_to_none=True)
-        with torch.amp.autocast(device_type=device.type, enabled=device.type == "cuda"):
-            logits, features = model(images, label=pids)
-            id_loss = F.cross_entropy(logits, pids)
-            metric_loss, _, _ = triplet_loss(features, pids)
+        retries_for_batch = 0
+        while True:
+            optimizer.zero_grad(set_to_none=True)
+            with torch.amp.autocast(device_type=device.type, enabled=device.type == "cuda"):
+                logits, features = model(images, label=pids)
+                id_loss = F.cross_entropy(logits, pids)
+            # The vendored triplet implementation takes sqrt after clamping tiny
+            # pairwise distances. In FP16 the clamp value underflows to zero and can
+            # yield non-finite gradients at sqrt(0), so distance mining stays FP32.
+            with torch.amp.autocast(device_type=device.type, enabled=False):
+                metric_loss, _, _ = triplet_loss(features.float(), pids)
             total_loss = (
-                float(cfg.MODEL.ID_LOSS_WEIGHT) * id_loss
+                float(cfg.MODEL.ID_LOSS_WEIGHT) * id_loss.float()
                 + float(cfg.MODEL.TRIPLET_LOSS_WEIGHT) * metric_loss
             )
-        if not torch.isfinite(total_loss):
-            raise FloatingPointError(
-                f"non-finite loss at epoch {epoch}, step {steps}: {float(total_loss)}"
+            if not torch.isfinite(total_loss):
+                raise FloatingPointError(
+                    f"non-finite loss at epoch {epoch}, step {steps}: {float(total_loss)}"
+                )
+            scale_before = float(scaler.get_scale())
+            scaler.scale(total_loss).backward()
+            scaler.unscale_(optimizer)
+            gradients = [
+                parameter.grad
+                for parameter in model.parameters()
+                if parameter.grad is not None
+            ]
+            gradients_finite = bool(gradients) and all(
+                torch.isfinite(gradient).all() for gradient in gradients
             )
-        scaler.scale(total_loss).backward()
-        scaler.unscale_(optimizer)
-        gradients = [
-            parameter.grad
-            for parameter in model.parameters()
-            if parameter.grad is not None
-        ]
-        if not gradients or not all(torch.isfinite(gradient).all() for gradient in gradients):
-            raise FloatingPointError(
-                f"missing or non-finite gradients at epoch {epoch}, step {steps}"
-            )
-        scaler.step(optimizer)
-        scaler.update()
+            if gradients_finite:
+                scaler.step(optimizer)
+                scaler.update()
+                break
+
+            # Dynamic loss scaling is expected to skip an optimizer update and
+            # reduce its scale after overflow. Retry the same batch so global_step
+            # counts actual updates rather than failed AMP attempts.
+            if device.type != "cuda":
+                raise FloatingPointError(
+                    f"non-finite gradients without CUDA AMP at epoch {epoch}, step {steps}"
+                )
+            scaler.step(optimizer)
+            scaler.update()
+            scale_after = float(scaler.get_scale())
+            retries_for_batch += 1
+            amp_overflow_retries += 1
+            if (
+                scale_after >= scale_before
+                or retries_for_batch > 8
+            ):
+                nonfinite_names = [
+                    name
+                    for name, parameter in model.named_parameters()
+                    if parameter.grad is not None
+                    and not torch.isfinite(parameter.grad).all()
+                ]
+                raise FloatingPointError(
+                    f"persistent non-finite gradients at epoch {epoch}, step {steps}; "
+                    f"scale {scale_before}->{scale_after}; first parameters "
+                    f"{nonfinite_names[:5]}"
+                )
 
         batch_size = len(pids)
         images_seen += batch_size
@@ -145,6 +182,8 @@ def train_one_epoch(
         "seconds": elapsed,
         "images_per_second": images_seen / elapsed,
         "learning_rates": sorted({float(group["lr"]) for group in optimizer.param_groups}),
+        "amp_overflow_retries": amp_overflow_retries,
+        "amp_scale": float(scaler.get_scale()),
     }
     if not all(
         math.isfinite(float(report[key]))

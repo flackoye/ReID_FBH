@@ -1,0 +1,150 @@
+{
+  "all_checks": {
+    "all_step_metrics_finite": true,
+    "classifier_changed": true,
+    "final_id_accuracy_at_least_75_percent": true,
+    "final_loss_at_most_half_initial": true,
+    "independent_experiment_id_is_S002": true,
+    "independent_global_step_is_60": true,
+    "independent_model_exact": true,
+    "model_changed_from_initial": true,
+    "patch_embedding_changed": true,
+    "resume_cpu_rng_exact": true,
+    "resume_cuda_rng_exact": true,
+    "resume_global_step_is_30": true,
+    "resume_model_exact": true,
+    "resume_optimizer_exact": true,
+    "resume_python_rng_exact": true,
+    "resume_scaler_exact": true,
+    "resume_scheduler_exact": true
+  },
+  "blockers": [],
+  "checkpoints": {
+    "final": {
+      "path": "E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\outputs\\t007\\S002_retry1\\final_step060.pt",
+      "sha256": "554762a0540619518e556c61acad813659519365addc945339336ccd0a231d1e"
+    },
+    "phase1": {
+      "path": "E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\outputs\\t007\\S002_retry1\\phase1_step030.pt",
+      "sha256": "e9727519c38f2509802fe4dd0536c305ecdc0270325190dc65750b46bed7d2b6"
+    }
+  },
+  "contract": {
+    "augmentation": "deterministic evaluation transform",
+    "experiment_id": "S002",
+    "identities": 2,
+    "instances_per_identity": 2,
+    "learning_rate": "frozen T007 base LR after warmup",
+    "loss_window": 5,
+    "maximum_final_to_initial_loss_ratio": 0.5,
+    "minimum_final_id_accuracy": 0.75,
+    "steps_after_resume": 30,
+    "steps_before_resume": 30
+  },
+  "cuda_peak_allocated_mib": 720.64,
+  "environment": {
+    "compiled_cuda": "12.4",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+    "gpu_vram_mib": 4095.56,
+    "python": "3.10.20",
+    "torch": "2.6.0+cu124"
+  },
+  "evidence_boundary": {
+    "does_not_prove": [
+      "full training convergence",
+      "dev or official-test retrieval performance",
+      "server batch-64 viability",
+      "method effectiveness"
+    ],
+    "official_test_metrics_computed": false,
+    "paper_table_eligible": false
+  },
+  "experiment_id": "S002",
+  "fixed_batch": {
+    "augmentation": "none; deterministic evaluation transform",
+    "original_pids": [
+      1,
+      1,
+      3,
+      3
+    ],
+    "relabeled_pid_counts": {
+      "0": 2,
+      "1": 2
+    },
+    "relative_paths": [
+      "pair04/camA/camA_id_00001_num_001.png",
+      "pair04/camA/camA_id_00001_num_002.png",
+      "pair04/camA/camA_id_00003_num_001.png",
+      "pair04/camA/camA_id_00003_num_002.png"
+    ],
+    "shape": [
+      4,
+      3,
+      256,
+      128
+    ]
+  },
+  "generated_at_utc": "2026-08-31T07:36:07.623139+00:00",
+  "git": {
+    "branch": "main",
+    "commit": "7359e39246a6cb7e5861b9f3ff42b113d9035854",
+    "dirty": true,
+    "dirty_entries": 12
+  },
+  "identity": {
+    "baseline_config_sha256": "b986b8cfc4986fcf36f056e20deb3ef3ac4dd7eea398f147bd40f30041f6e140",
+    "pretrained_weight_sha256": "649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09",
+    "protocol_sha256": "889cda7f8b681571ce4b1e5b823d4da90ee750ef8430e69919415aae5185715e",
+    "smoke_config_sha256": "d2e4d586355f4203190562288dfdb8c33f5864eef4719e0700dc4e2d5a409fb2"
+  },
+  "independent_load_checks": {
+    "experiment_id_is_S002": true,
+    "global_step_is_60": true,
+    "model_exact": true
+  },
+  "kind": "fixed-real-batch overfit and resume smoke; not paper evidence",
+  "optimization": {
+    "amp": true,
+    "id_loss_weight": 1.0,
+    "learning_rates": [
+      0.0049786549291276575
+    ],
+    "optimizer": "SGD",
+    "triplet": "soft-margin",
+    "triplet_loss_weight": 1.0
+  },
+  "overfit": {
+    "checks": {
+      "all_step_metrics_finite": true,
+      "final_id_accuracy_at_least_75_percent": true,
+      "final_loss_at_most_half_initial": true
+    },
+    "final_to_initial_loss_ratio": 3.529093744412185e-07,
+    "final_window_mean_id_accuracy": 1.0,
+    "final_window_mean_total_loss": 2.146052522444819e-06,
+    "initial_window_mean_total_loss": 6.081030082702637,
+    "maximum_step_loss": 7.351799011230469,
+    "minimum_step_loss": 1.7045936331287065e-13,
+    "passed": true
+  },
+  "parameter_checks": {
+    "classifier_changed": true,
+    "model_changed_from_initial": true,
+    "patch_embedding_changed": true
+  },
+  "resume_checks": {
+    "cpu_rng_exact": true,
+    "cuda_rng_exact": true,
+    "global_step_is_30": true,
+    "model_exact": true,
+    "optimizer_exact": true,
+    "python_rng_exact": true,
+    "scaler_exact": true,
+    "scheduler_exact": true
+  },
+  "schema_version": 1,
+  "status": "pass",
+  "task": "T007-B"
+}

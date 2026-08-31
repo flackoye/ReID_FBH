@@ -1,0 +1,34 @@
+{
+  "blockers": [
+    "TypeError: RNG state must be a torch.ByteTensor"
+  ],
+  "contract": {
+    "augmentation": "deterministic evaluation transform",
+    "experiment_id": "S002",
+    "identities": 2,
+    "instances_per_identity": 2,
+    "learning_rate": "frozen T007 base LR after warmup",
+    "loss_window": 5,
+    "maximum_final_to_initial_loss_ratio": 0.5,
+    "minimum_final_id_accuracy": 0.75,
+    "steps_after_resume": 30,
+    "steps_before_resume": 30
+  },
+  "evidence_boundary": {
+    "does_not_prove": [
+      "full training convergence",
+      "dev or official-test retrieval performance",
+      "server batch-64 viability",
+      "method effectiveness"
+    ],
+    "official_test_metrics_computed": false,
+    "paper_table_eligible": false
+  },
+  "experiment_id": "S002",
+  "generated_at_utc": "2026-08-31T07:27:13.581501+00:00",
+  "kind": "fixed-real-batch overfit and resume smoke; not paper evidence",
+  "schema_version": 1,
+  "status": "blocked",
+  "task": "T007-B",
+  "traceback": "Traceback (most recent call last):\n  File \"E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\tools\\run_t007_overfit.py\", line 285, in execute\n    resumed = load_training_checkpoint(\n  File \"E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\reid_fbh\\training\\checkpoint.py\", line 167, in load_training_checkpoint\n    restore_rng_state(checkpoint[\"rng\"])\n  File \"E:\\DeskTop\\BHF_Studio\\Coding\\ReID_FBH\\reid_fbh\\training\\checkpoint.py\", line 30, in restore_rng_state\n    torch.set_rng_state(state[\"torch_cpu\"])\n  File \"E:\\Anaconda\\envs\\reid_fbh\\lib\\site-packages\\torch\\random.py\", line 19, in set_rng_state\n    default_generator.set_state(new_state)\nTypeError: RNG state must be a torch.ByteTensor\n"
+}

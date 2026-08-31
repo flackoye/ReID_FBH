@@ -27,13 +27,18 @@ def restore_rng_state(state: dict[str, Any]) -> None:
     if missing:
         raise ValueError(f"checkpoint RNG state missing keys: {sorted(missing)}")
     random.setstate(state["python"])
-    torch.set_rng_state(state["torch_cpu"])
+    # map_location may move every tensor in the checkpoint to CUDA, but the
+    # global CPU and per-device CUDA generators both require CPU ByteTensors as
+    # their serialized state inputs.
+    torch.set_rng_state(state["torch_cpu"].detach().cpu())
     if torch.cuda.is_available() and state["torch_cuda"]:
         if len(state["torch_cuda"]) != torch.cuda.device_count():
             raise ValueError(
                 "checkpoint CUDA RNG device count does not match current environment"
             )
-        torch.cuda.set_rng_state_all(state["torch_cuda"])
+        torch.cuda.set_rng_state_all(
+            [device_state.detach().cpu() for device_state in state["torch_cuda"]]
+        )
 
 
 def build_checkpoint(
