@@ -1,0 +1,243 @@
+{
+  "all_checks": {
+    "all_phase_metrics_finite": true,
+    "amp_scaler_enabled": true,
+    "batch_has_16_identities": true,
+    "batch_has_4_instances_per_identity": true,
+    "batch_image_shape_is_64x3x256x128": true,
+    "cuda_12_4_runtime": true,
+    "free_disk_at_least_10_gib": true,
+    "independent_experiment_id_is_S003": true,
+    "independent_global_step_is_18": true,
+    "independent_model_exact": true,
+    "model_changed_from_initial": true,
+    "peak_allocation_below_total_vram": true,
+    "resume_cpu_rng_exact": true,
+    "resume_cuda_rng_exact": true,
+    "resume_global_step_is_13": true,
+    "resume_model_exact": true,
+    "resume_optimizer_exact": true,
+    "resume_python_rng_exact": true,
+    "resume_scaler_exact": true,
+    "resume_scheduler_exact": true,
+    "single_visible_gpu": true,
+    "torch": true,
+    "torchvision": true,
+    "vram_at_least_12_gib": true,
+    "yacs": true
+  },
+  "batch_contract": {
+    "checks": {
+      "has_16_identities": true,
+      "has_4_instances_per_identity": true,
+      "image_shape_is_64x3x256x128": true
+    },
+    "identity_count": 16,
+    "passed": true,
+    "pid_counts": {
+      "1195": 4,
+      "1209": 4,
+      "125": 4,
+      "1263": 4,
+      "1385": 4,
+      "1519": 4,
+      "262": 4,
+      "55": 4,
+      "57": 4,
+      "582": 4,
+      "656": 4,
+      "714": 4,
+      "722": 4,
+      "750": 4,
+      "773": 4,
+      "92": 4
+    },
+    "shape": [
+      64,
+      3,
+      256,
+      128
+    ]
+  },
+  "blockers": [],
+  "checkpoints": {
+    "final": {
+      "path": "/root/autodl-tmp/ReID_FBH/outputs/t007/S003/final_step018.pt",
+      "sha256": "87a495d9343e6fc561e64672fe34feaa17dfb53f195c3aeca23e47f9c94cdb0c"
+    },
+    "phase1": {
+      "path": "/root/autodl-tmp/ReID_FBH/outputs/t007/S003/phase1_step013.pt",
+      "sha256": "131bd7410c576062b71b9d90be1fbd81bded1709e358e7f38005cae2d821180c"
+    }
+  },
+  "contract": {
+    "amp_required": true,
+    "batch_size": 64,
+    "experiment_id": "S003",
+    "formal_seed_count": 3,
+    "hourly_cny_default": 1.88,
+    "identities_per_batch": 16,
+    "instances_per_identity": 4,
+    "minimum_vram_gib": 12,
+    "updates_after_resume": 5,
+    "updates_before_resume": 10,
+    "warmup_updates": 3
+  },
+  "dataset": {
+    "train_identities": 1529,
+    "train_images": 5615,
+    "train_steps_per_epoch": 122
+  },
+  "environment": {
+    "compiled_cuda": "12.4",
+    "cpu_count": 192,
+    "cuda_available": true,
+    "cuda_capability": [
+      8,
+      9
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "gpu_vram_mib": 24082.88,
+    "machine": "x86_64",
+    "nvidia_driver": "595.71.05",
+    "platform": "Linux-5.15.0-94-generic-x86_64-with-glibc2.35",
+    "project_disk": {
+      "free_gib": 43.08,
+      "path": "/root/autodl-tmp/ReID_FBH",
+      "total_gib": 50.0,
+      "used_gib": 6.92
+    },
+    "python": "3.10.20",
+    "torch": "2.6.0+cu124"
+  },
+  "evidence_boundary": {
+    "does_not_prove": [
+      "120-epoch convergence",
+      "dev or official-test retrieval performance",
+      "final wall-clock cost",
+      "method effectiveness"
+    ],
+    "full_dev_metrics_computed": false,
+    "official_test_metrics_computed": false,
+    "paper_table_eligible": false
+  },
+  "experiment_id": "S003",
+  "generated_at_utc": "2026-08-31T09:47:31.335166+00:00",
+  "git": {
+    "branch": "",
+    "commit": "a11495bed4b21def17b48fa8756464e54aba729a",
+    "dirty": false,
+    "dirty_entries": 0
+  },
+  "identity": {
+    "config_sha256": "b986b8cfc4986fcf36f056e20deb3ef3ac4dd7eea398f147bd40f30041f6e140",
+    "git_commit": "a11495bed4b21def17b48fa8756464e54aba729a",
+    "pretrained_weight_sha256": "649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09",
+    "protocol_sha256": "86c077c2368ac7f674933f597f06cf25b61172f590fe42f36ee5dd2cb6a5c32f"
+  },
+  "independent_load_checks": {
+    "experiment_id_is_S003": true,
+    "global_step_is_18": true,
+    "model_exact": true
+  },
+  "kind": "target-server batch-64 AMP/profile/resume smoke; not paper evidence",
+  "memory": {
+    "peak_allocated_mib": 2380.68,
+    "peak_reserved_mib": 2664.0,
+    "total_vram_mib": 24082.88
+  },
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "yacs": "0.1.8"
+  },
+  "phases": {
+    "after_resume": {
+      "amp_overflow_retries": 0,
+      "amp_scale": 8192.0,
+      "epoch": 3,
+      "id_accuracy": 0.009375,
+      "id_loss": 7.32747802734375,
+      "images": 320,
+      "images_per_second": 243.29161365864246,
+      "learning_rates": [
+        0.00104
+      ],
+      "seconds": 1.3152940012514591,
+      "steps": 5,
+      "total_loss": 9.310946846008301,
+      "triplet_loss": 1.9834687471389771
+    },
+    "before_resume": {
+      "amp_overflow_retries": 0,
+      "amp_scale": 8192.0,
+      "epoch": 2,
+      "id_accuracy": 0.0,
+      "id_loss": 7.332373046875,
+      "images": 640,
+      "images_per_second": 435.04885049244325,
+      "learning_rates": [
+        0.00104
+      ],
+      "seconds": 1.4710991634055972,
+      "steps": 10,
+      "total_loss": 10.280554389953613,
+      "triplet_loss": 2.9481812477111817
+    },
+    "warmup": {
+      "amp_overflow_retries": 3,
+      "amp_scale": 8192.0,
+      "epoch": 1,
+      "id_accuracy": 0.0,
+      "id_loss": 7.33087158203125,
+      "images": 192,
+      "images_per_second": 79.9827974408243,
+      "learning_rates": [
+        0.00104
+      ],
+      "seconds": 2.400516187772155,
+      "steps": 3,
+      "total_loss": 13.546435356140137,
+      "triplet_loss": 6.215563774108887
+    }
+  },
+  "resource_checks": {
+    "cuda_12_4_runtime": true,
+    "free_disk_at_least_10_gib": true,
+    "single_visible_gpu": true,
+    "vram_at_least_12_gib": true
+  },
+  "resume_checks": {
+    "cpu_rng_exact": true,
+    "cuda_rng_exact": true,
+    "global_step_is_13": true,
+    "model_exact": true,
+    "optimizer_exact": true,
+    "python_rng_exact": true,
+    "scaler_exact": true,
+    "scheduler_exact": true
+  },
+  "s003_script_cost_cny": 0.006239094318356365,
+  "s003_wall_seconds": 11.947201886214316,
+  "schema_version": 1,
+  "status": "pass",
+  "task": "T007-C",
+  "timing_and_cost_lower_bound": {
+    "boundary": "lower-bound estimate from short S003 updates; excludes model startup, full-dev evaluation, checkpoint I/O, upload, queueing, and failures",
+    "epochs": 120,
+    "estimated_three_seed_training_only_cny": 4.2605809083049495,
+    "estimated_three_seed_training_only_hours": 2.266266440587739,
+    "estimated_training_only_cny": 1.4201936361016498,
+    "estimated_training_only_hours": 0.7554221468625797,
+    "estimated_training_seconds_per_epoch": 22.662664405877393,
+    "formal_seed_count": 3,
+    "hourly_cny": 1.88,
+    "images_per_second": 344.5314222618526,
+    "measured_images": 960,
+    "measured_seconds": 2.7863931646570563,
+    "measured_steps": 15,
+    "seconds_per_optimizer_update": 0.18575954431047043,
+    "train_steps_per_epoch": 122
+  }
+}
+

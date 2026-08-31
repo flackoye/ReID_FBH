@@ -2,7 +2,7 @@
 
 > 状态日期：2026-08-31
 > 当前分支：`main`
-> 当前已提交项目 commit：`7d52820`
+> 当前已提交项目 commit：`a11495b`
 > 当前研究闸门：G0 已通过；T007 正在执行 G1
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
@@ -137,7 +137,7 @@ T006-D 已验收事实：
 
 ### T007：首个可信 DeiT-Small global baseline
 
-状态：进行中；T007-A 已提交 `7359e39`，T007-B/S002 已提交 `7d52820`，当前执行 T007-C 资源核验。
+状态：进行中；T007-A 已提交 `7359e39`，T007-B/S002 已提交 `7d52820`，T007-C/S003 已在远端 commit `a11495b` 通过，当前准备冻结正式训练运行条件。
 
 任务文件：`docs/tasks/T007.md`。
 
@@ -203,7 +203,7 @@ S002 retry1 已通过，证据为 `reports/t007_s002_retry1.json`：
 
 计划交付：冻结配置、训练/恢复/独立评测入口、本地与服务器 smoke、三个 seed 的完整训练、dev/official 指标、六 pair 明细、两种聚合、运行环境和成本记录。
 
-服务器决策：AutoDL 单卡 RTX 4090D 24GB 按量实例已创建并在空闲时关机。先提交和迁移 S003，再用目标 batch 64 验证显存、吞吐、AMP 与恢复；S003 通过前不启动完整训练，服务器不用于等待本地编码或盲目重跑。
+服务器决策：AutoDL 单卡 RTX 4090D 24GB 按量实例已验证目标 batch 64、AMP、显存、吞吐和精确恢复。正式训练继续使用该实例与冻结配置；实例只在运行和回收证据时开机，不用于等待本地分析或盲目重跑。
 
 ### T008：受控遮挡诊断
 
@@ -250,11 +250,17 @@ S002 retry1 已通过，证据为 `reports/t007_s002_retry1.json`：
 
 ## 7. 下一次状态更新条件
 
-T007-C 当前第一步：
+T007-C/S003 已确认：
 
 - 方案 A（身边合法可用服务器）已核实不可得，停止继续协调；
 - 方案 B 已创建 AutoDL 单卡 RTX 4090D 24GB 按量实例：16 vCPU、80GB RAM、30GB 系统盘、免费50GB数据盘、Miniconda/Python 3.10/Ubuntu 22.04/CUDA 11.8，价格 `1.88元/小时`；
-- 实例已在空闲时关机，未扩容数据盘；SSH 密码和凭据不进入仓库或聊天；
-- 当前由 AI 准备可提交的 S003 batch-64/AMP/profile/resume 脚本和 AutoDL runbook；提交后先用无卡模式迁移和检查，再正常开 GPU；
+- 有卡模式只在 GPU 运行期间开启；无卡模式可用于迁移、读取证据和维护。实例未扩容数据盘；SSH 密码和凭据不进入仓库或聊天；
+- S003 代码与 AutoDL runbook 已提交为 `a11495b`，远端以同一 clean commit 运行；
 - 本地上传归档已生成：`transfer/t007/more-final-version.tar.gz`，628.74 MiB、17,691 entries、SHA256 `D5EE7B77F6F677D15AB6CFFE5889C42939C5089C85E3170170A0A4D018C99097`；该文件被 Git 忽略；
-- S003 通过前不启动 E001～E003。
+- 无卡模式只用于迁移和读取证据；该模式曾枚举宿主机12张GPU，不能作为资源核验。正常有卡模式下 `nvidia-smi -L` 与 PyTorch 均只见1张 RTX 4090D，单卡隔离检查通过；
+- S003 使用 16P4K、`[64,3,256,128]`、AMP，在 18 次真实 optimizer update 中完成 step 13 磁盘恢复与 step 18 独立严格加载；所有恢复状态和 RNG 检查通过；
+- 峰值 allocated/reserved 显存为 `2380.68/2664.00 MiB`，24GB 显存余量充分；15个计时 update 的综合吞吐为 `344.53 images/s`；
+- 训练计算下界约为 `22.66 s/epoch`、`0.755 h/seed`、`1.42元/seed`，三 seed 约 `2.27 h/4.26元`；该估计不含启动、full-dev、checkpoint I/O、传输、失败和空闲时间，不能当最终账单；
+- AMP 在 warmup 中发生3次非有限梯度重试，动态 scale 降至8192后成功完成实际更新；没有 NaN/Inf loss 或未恢复状态；
+- 远端 shell 的 `OMP_NUM_THREADS` 值非法，且报告记录 detached HEAD（commit 精确但 branch 为空）。二者不推翻 S003；E001 前固定合法线程值并切回跟踪 `origin/main` 的本地 `main`，再做一次只读 preflight；
+- S003 不计算 dev/official 指标且不能进入论文表格。下一步是冻结 E001～E003 正式运行与回收流程，不启动候选创新模块。

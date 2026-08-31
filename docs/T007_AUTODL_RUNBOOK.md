@@ -129,6 +129,7 @@ tmux new -s s003
 cd /root/autodl-tmp/ReID_FBH
 source /root/miniconda3/etc/profile.d/conda.sh
 conda activate /root/autodl-tmp/envs/reid_fbh
+export OMP_NUM_THREADS=1
 python tools/run_t007_server_smoke.py
 ```
 
