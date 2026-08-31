@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task": "T007-A",
+  "status": "pass",
+  "validated_at": "2026-08-31",
+  "base_commit": "b7a9778",
+  "kind": "training/resume/evaluation infrastructure validation; not an experiment",
+  "config_sha256": "b986b8cfc4986fcf36f056e20deb3ef3ac4dd7eea398f147bd40f30041f6e140",
+  "protocol_sha256": "889cda7f8b681571ce4b1e5b823d4da90ee750ef8430e69919415aae5185715e",
+  "environment": {
+    "python": "3.10.20",
+    "torch": "2.6.0+cu124",
+    "compiled_cuda": "12.4",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+    "gpu_vram_mib": 4095.56
+  },
+  "validation": {
+    "targeted_and_regression_tests": {
+      "command": "python -m unittest tests.test_t006b_protocol tests.test_t006c_data tests.test_t006c_evaluator tests.test_t006d_smoke tests.test_t007a_training -v",
+      "tests": 44,
+      "result": "pass"
+    },
+    "real_model_construction": {
+      "result": "pass",
+      "model_class": "build_transformer",
+      "embedding_dim": 384,
+      "num_classes": 1529,
+      "position_embedding_shape": [1, 129, 384],
+      "jpm": false,
+      "sie_camera": false,
+      "sie_view": false,
+      "reranking": false
+    },
+    "cli_import_and_help": {
+      "train": "pass",
+      "evaluate": "pass"
+    }
+  },
+  "implemented_guards": [
+    "frozen recipe rejects model/scope/preprocessing changes",
+    "checkpoint restores model/optimizer/scheduler/scaler/RNG",
+    "resume rejects config/protocol/experiment mismatch",
+    "formal resume requires the same clean Git commit",
+    "official evaluation requires an explicit frozen-config milestone flag",
+    "formal outputs refuse implicit checkpoint/report overwrite"
+  ],
+  "evidence_boundary": {
+    "proves": "the T007-A infrastructure contracts pass targeted checks and the frozen model can be constructed",
+    "does_not_prove": [
+      "S002 overfit success",
+      "server batch-64 viability",
+      "training convergence",
+      "MoRe baseline performance",
+      "official-test performance"
+    ],
+    "paper_table_eligible": false
+  }
+}

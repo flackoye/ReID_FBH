@@ -1,0 +1,68 @@
+# T007 frozen baseline recipe.
+# Provenance anchor: third_party/TransReID/configs/MSMT17/deit_small.yml
+MODEL:
+  DEVICE: "cuda"
+  NAME: "transformer"
+  PRETRAIN_CHOICE: "imagenet"
+  PRETRAIN_PATH: "weights/deit_small_distilled_patch16_224-649709d9.pth"
+  NECK: "bnneck"
+  ID_LOSS_TYPE: "softmax"
+  ID_LOSS_WEIGHT: 1.0
+  TRIPLET_LOSS_WEIGHT: 1.0
+  METRIC_LOSS_TYPE: "triplet"
+  NO_MARGIN: true
+  IF_LABELSMOOTH: "off"
+  IF_WITH_CENTER: "no"
+  COS_LAYER: false
+  DROP_PATH: 0.1
+  DROP_OUT: 0.0
+  ATT_DROP_RATE: 0.0
+  TRANSFORMER_TYPE: "deit_small_patch16_224_TransReID"
+  STRIDE_SIZE: [16, 16]
+  JPM: false
+  SIE_CAMERA: false
+  SIE_VIEW: false
+
+INPUT:
+  SIZE_TRAIN: [256, 128]
+  SIZE_TEST: [256, 128]
+  PROB: 0.5
+  RE_PROB: 0.8
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+
+DATASETS:
+  NAMES: "more"
+  ROOT_DIR: "MoRe/MoRe - Final Version"
+
+DATALOADER:
+  SAMPLER: "softmax_triplet"
+  NUM_INSTANCE: 4
+  NUM_WORKERS: 8
+
+SOLVER:
+  OPTIMIZER_NAME: "SGD"
+  MAX_EPOCHS: 120
+  BASE_LR: 0.005
+  IMS_PER_BATCH: 64
+  LARGE_FC_LR: false
+  CHECKPOINT_PERIOD: 10
+  LOG_PERIOD: 50
+  EVAL_PERIOD: 10
+  WEIGHT_DECAY: 0.0001
+  WEIGHT_DECAY_BIAS: 0.0001
+  BIAS_LR_FACTOR: 1
+  MOMENTUM: 0.9
+  WARMUP_EPOCHS: 5
+  SEED: 42
+
+TEST:
+  EVAL: true
+  IMS_PER_BATCH: 256
+  RE_RANKING: false
+  WEIGHT: ""
+  NECK_FEAT: "before"
+  FEAT_NORM: "yes"
+
+OUTPUT_DIR: "outputs/t007"

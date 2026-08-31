@@ -174,25 +174,41 @@ def collate_more(samples: Sequence[dict]) -> dict:
     }
 
 
-def make_more_transform(*, train: bool, image_size: tuple[int, int] = IMAGE_SIZE):
+def make_more_transform(
+    *,
+    train: bool,
+    image_size: tuple[int, int] = IMAGE_SIZE,
+    pixel_mean: tuple[float, float, float] = PIXEL_MEAN,
+    pixel_std: tuple[float, float, float] = PIXEL_STD,
+    flip_probability: float = 0.5,
+    random_erasing_probability: float = 0.5,
+    padding: int = 10,
+):
     """Create the stochastic train or deterministic evaluation preprocessing."""
+    if len(pixel_mean) != 3 or len(pixel_std) != 3:
+        raise ValueError("pixel_mean and pixel_std must each contain three values")
+    if not 0.0 <= flip_probability <= 1.0:
+        raise ValueError("flip_probability must be in [0, 1]")
+    if not 0.0 <= random_erasing_probability <= 1.0:
+        raise ValueError("random_erasing_probability must be in [0, 1]")
+    if padding < 0:
+        raise ValueError("padding must be non-negative")
     if train:
         return T.Compose(
             [
                 T.Resize(image_size, interpolation=T.InterpolationMode.BICUBIC),
-                T.RandomHorizontalFlip(p=0.5),
-                T.Pad(10),
+                T.RandomHorizontalFlip(p=flip_probability),
+                T.Pad(padding),
                 T.RandomCrop(image_size),
                 T.ToTensor(),
-                T.Normalize(mean=PIXEL_MEAN, std=PIXEL_STD),
-                T.RandomErasing(p=0.5, value="random"),
+                T.Normalize(mean=pixel_mean, std=pixel_std),
+                T.RandomErasing(p=random_erasing_probability, value="random"),
             ]
         )
     return T.Compose(
         [
             T.Resize(image_size, interpolation=T.InterpolationMode.BICUBIC),
             T.ToTensor(),
-            T.Normalize(mean=PIXEL_MEAN, std=PIXEL_STD),
+            T.Normalize(mean=pixel_mean, std=pixel_std),
         ]
     )
-

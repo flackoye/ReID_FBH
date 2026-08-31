@@ -27,7 +27,7 @@ class MoreDataBundle:
 
 def _seed_worker(worker_id: int) -> None:
     worker_seed = torch.initial_seed() % (2**32)
-    random.seed(worker_seed + worker_id)
+    random.seed(worker_seed)
 
 
 def _pair_manifests(protocol_root: Path, name: str) -> list[Path]:
@@ -44,12 +44,29 @@ def build_more_data_bundle(
     num_workers: int = 0,
     seed: int = 42,
     pin_memory: bool = False,
+    image_size: tuple[int, int] = (256, 128),
+    pixel_mean: tuple[float, float, float] = (0.485, 0.456, 0.406),
+    pixel_std: tuple[float, float, float] = (0.229, 0.224, 0.225),
+    flip_probability: float = 0.5,
+    random_erasing_probability: float = 0.5,
+    padding: int = 10,
 ) -> MoreDataBundle:
     """Build train/dev/official datasets without evaluating official identities."""
     data_root = Path(data_root).resolve()
     protocol_root = Path(protocol_root).resolve()
-    train_transform = make_more_transform(train=True)
-    eval_transform = make_more_transform(train=False)
+    transform_kwargs = {
+        "image_size": image_size,
+        "pixel_mean": pixel_mean,
+        "pixel_std": pixel_std,
+    }
+    train_transform = make_more_transform(
+        train=True,
+        flip_probability=flip_probability,
+        random_erasing_probability=random_erasing_probability,
+        padding=padding,
+        **transform_kwargs,
+    )
+    eval_transform = make_more_transform(train=False, **transform_kwargs)
     datasets = {
         "train": MoreDataset(
             data_root,
@@ -115,4 +132,3 @@ def build_more_data_bundle(
         official_query_loader=evaluation_loader("official_query"),
         official_gallery_loader=evaluation_loader("official_gallery"),
     )
-

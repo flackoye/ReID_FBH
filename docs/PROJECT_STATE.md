@@ -2,8 +2,8 @@
 
 > 状态日期：2026-08-31
 > 当前分支：`main`
-> 当前已提交项目 commit：`59d81d0`
-> 当前研究闸门：G0 已通过；T007/G1 尚未发布
+> 当前已提交项目 commit：`b7a9778`
+> 当前研究闸门：G0 已通过；T007 正在执行 G1
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
 
@@ -82,11 +82,9 @@
 - 用户能够区分 artificial loss、梯度连通与 ReID 性能证据；
 - 已将 patch embedding、CLS、position embedding、Block/Attention 和 global CLS 输出映射到 TransReID 源码。
 
-## 3. 当前任务
-
 ### T006：MoRe + TransReID baseline 就绪闸门
 
-状态：通过；T006-A、T006-B、T006-C、T006-D 证据已全部通过，正在由用户完成唯一的最终 Git 交接。
+状态：通过；T006-A、T006-B、T006-C、T006-D 证据已全部通过，已由用户提交并推送 `b7a9778`。
 
 任务文件：`docs/tasks/T006.md`。
 
@@ -135,6 +133,34 @@ T006-D 已验收事实：
 - T007 完整训练优先服务器，暂定至少 8 GiB、12 GiB 更稳妥，目标服务器仍须先复验 smoke；
 - 用户已解释梯度、smoke 指标证据边界与本地/服务器分工；最终 34 项 T006-B/C/D 合并测试全部通过。
 
+## 3. 当前任务
+
+### T007：首个可信 DeiT-Small global baseline
+
+状态：进行中；2026-08-31 发布，T007-A 已通过本地验证，等待 Git 交接后进入 T007-B/S002。
+
+任务文件：`docs/tasks/T007.md`。
+
+固定范围：
+
+- 唯一模型为 DeiT-Small global，禁用 JPM、SIE、re-ranking 和候选创新模块；
+- 使用 `MORE-A2B-PERPAIR-v2`，只用 train/dev 开发，official test 仅在配置冻结后的预定里程碑运行；
+- 先实现训练、精确恢复和独立评测，再做本地 S002 overfit；
+- S002 通过后才核验服务器资源并运行目标 batch 的 S003；
+- S003 通过后才运行 seed 42/43/44 的 E001～E003；
+- 用户按零服务器经验接受指导，不要求预先会 SSH、传输、后台任务或断点恢复；付费或借用资源仍由用户最终确认。
+
+T007 的目标是产生第一个可信 baseline 和 T008 可复用的固定权重，不验证遮挡问题或候选创新点。
+
+T007-A 已确认：
+
+- 冻结配置真实控制 T007 的预处理、模型、loss、optimizer 和评测边界，而不是只作说明文件；
+- 项目自有训练入口支持 epoch-0 dev、每 epoch 原子 checkpoint、每 10 epoch 归档与 dev 选择；
+- checkpoint 保存并恢复 model、optimizer、scheduler、AMP scaler、epoch/global step、best metric、配置/协议指纹、Git 与随机状态；
+- 独立评测入口复用同-pair evaluator，official test 需要显式冻结确认；
+- 44 项 T006-B/C/D + T007-A 测试通过；真实预训练模型构造为 384 维、1,529 类且 JPM/SIE/re-ranking 关闭；
+- 证据：`reports/t007a_infrastructure.json`。该结果不证明 S002、完整训练收敛或 baseline 性能。
+
 ## 4. G0 阻塞清单
 
 | ID | 阻塞 | 影响 | 计划处理 |
@@ -150,32 +176,15 @@ T006-D 已验收事实：
 
 ## 5. 近期任务队列
 
-### T006：MoRe + TransReID baseline 就绪闸门
-
-类型：L+E。
-
-计划交付：
-
-- 记录并最小化兼容依赖；
-- 确定上游代码进入本仓库的方式及许可证；
-- 获取并校验 DeiT-Small 预训练权重；
-- 实现 MoRe train/dev/test loader；
-- 冻结 `MORE-A2B-PERPAIR-v2` 聚合；
-- 用人工小样例验证 Rank-1/AP；
-- 完成单批次 forward/backward/eval；
-- 输出本地峰值显存与吞吐。
-
-验收：G0 全部通过。该任务可以由 AI 完成主要代码，用户负责运行、提供日志并回答关键接口问题。
-
-### T007：首个完整 baseline
+### T007：首个可信 DeiT-Small global baseline
 
 类型：L+R。
 
 唯一模型：DeiT-Small global。
 
-计划交付：冻结配置、训练日志、权重、dev/test 指标、六 pair 明细、整体两种聚合、检索样例、运行环境和成本记录。
+计划交付：冻结配置、训练/恢复/独立评测入口、本地与服务器 smoke、三个 seed 的完整训练、dev/official 指标、六 pair 明细、两种聚合、运行环境和成本记录。
 
-服务器决策：先根据 T006 profiling 直接选择合理显存，不在本地反复尝试完整训练。
+服务器决策：当前不租服务器。先完成 T007-A 与本地 S002，再核验可用或租用资源；目标至少 8 GiB、12 GiB 更稳妥，上机先跑 S003，不能把服务器当作基础报错调试环境。
 
 ### T008：受控遮挡诊断
 
@@ -222,7 +231,7 @@ T006-D 已验收事实：
 
 ## 7. 下一次状态更新条件
 
-用户完成并回传 T006 最终 commit 后：
+用户提交 T007-A 后：
 
-- 核对 commit 范围与工作树状态，记录最终 commit；
-- 再按权威文档发布 T007，不在提交前开始完整 baseline。
+- AI 实现并发布 S002 的唯一用户运行命令与预测问题；
+- S002 通过前不核验或租用服务器，不运行完整 baseline。
