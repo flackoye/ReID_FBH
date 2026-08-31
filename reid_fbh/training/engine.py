@@ -170,6 +170,10 @@ def train_one_epoch(
             )
     if steps == 0:
         raise RuntimeError("training loader produced no batches")
+    if device.type == "cuda":
+        # CUDA kernels are asynchronous; synchronize before recording throughput
+        # so S003 and formal epoch timings include the final queued update.
+        torch.cuda.synchronize(device)
     elapsed = time.perf_counter() - start
     report = {
         "epoch": epoch,

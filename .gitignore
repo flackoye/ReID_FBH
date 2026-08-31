@@ -15,6 +15,7 @@ outputs/
 logs/
 weights/
 checkpoints/
+transfer/
 *.pth
 *.pt
 *.ckpt
