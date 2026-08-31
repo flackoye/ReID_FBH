@@ -264,3 +264,6 @@ T007-C/S003 已确认：
 - AMP 在 warmup 中发生3次非有限梯度重试，动态 scale 降至8192后成功完成实际更新；没有 NaN/Inf loss 或未恢复状态；
 - 远端 shell 的 `OMP_NUM_THREADS` 值非法，且报告记录 detached HEAD（commit 精确但 branch 为空）。二者不推翻 S003；E001 前固定合法线程值并切回跟踪 `origin/main` 的本地 `main`，再做一次只读 preflight；
 - S003 不计算 dev/official 指标且不能进入论文表格。下一步是冻结 E001～E003 正式运行与回收流程，不启动候选创新模块。
+- T007-D 正式运行护栏已准备：E001/E002/E003 固定 seed 42/43/44；付费训练要求 clean `main`、恰好1张可见GPU，并逐项匹配无卡 preflight 的 commit/config/protocol/weight/seed；
+- 新增正式操作手册，E001 使用 `nohup` 后台完成120 epochs、同一 best checkpoint 两次独立 full-dev 复评，并在成功或失败后自动关机；不触碰 official test；
+- 当前下一步是提交并推送正式运行护栏，在 AutoDL 无卡模式拉取新 commit 并只运行 E001 preflight；preflight 通过后才重新开启 GPU。

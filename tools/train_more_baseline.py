@@ -16,6 +16,12 @@ if str(PROJECT_ROOT) not in sys.path:
 import torch
 
 from reid_fbh.data import build_more_data_bundle
+from reid_fbh.experiments.t007_formal import (
+    FORMAL_SEEDS,
+    validate_formal_cuda,
+    validate_formal_git,
+    validate_formal_preflight,
+)
 from reid_fbh.training.checkpoint import (
     load_training_checkpoint,
     save_training_checkpoint,
@@ -49,9 +55,6 @@ from reid_fbh.training.runtime import (
 EXPECTED_WEIGHT_SHA256 = (
     "649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09"
 )
-FORMAL_SEEDS = {"E001": 42, "E002": 43, "E003": 44}
-
-
 def resolved_config(args: argparse.Namespace):
     cfg = load_baseline_config(args.config, PROJECT_ROOT)
     if args.seed is not None:
@@ -110,13 +113,13 @@ def checkpoint_kwargs(
 def run(args: argparse.Namespace) -> int:
     if not torch.cuda.is_available():
         raise RuntimeError("T007 baseline training requires a CUDA GPU")
+    validate_formal_cuda(args.experiment_id, torch.cuda.device_count())
     cfg = resolved_config(args)
     seed = int(cfg.SOLVER.SEED)
     config_sha256 = config_fingerprint(cfg)
     protocol_sha256 = protocol_fingerprint(args.protocol_root)
     current_git = git_state(PROJECT_ROOT)
-    if args.experiment_id in FORMAL_SEEDS and current_git["dirty"] is not False:
-        raise RuntimeError("formal E001-E003 training requires a clean Git worktree")
+    validate_formal_git(args.experiment_id, current_git)
     if not args.weight.is_file():
         raise FileNotFoundError(f"pretrained weight missing: {args.weight}")
     weight_sha256 = sha256_file(args.weight)
@@ -124,6 +127,21 @@ def run(args: argparse.Namespace) -> int:
         raise ValueError("pretrained DeiT-Small SHA256 does not match T006-A")
 
     output_dir = args.output_dir.resolve()
+    if args.experiment_id in FORMAL_SEEDS:
+        preflight_path = output_dir / "preflight.json"
+        if not preflight_path.is_file():
+            raise FileNotFoundError(
+                f"formal training requires its no-GPU preflight: {preflight_path}"
+            )
+        validate_formal_preflight(
+            args.experiment_id,
+            json.loads(preflight_path.read_text(encoding="utf-8")),
+            seed=seed,
+            git_commit=current_git["commit"],
+            config_sha256=config_sha256,
+            protocol_sha256=protocol_sha256,
+            pretrained_weight_sha256=weight_sha256,
+        )
     output_dir.mkdir(parents=True, exist_ok=True)
     log_path = output_dir / "events.jsonl"
     identity_path = output_dir / "run_identity.json"
@@ -136,6 +154,7 @@ def run(args: argparse.Namespace) -> int:
         "config_sha256": config_sha256,
         "protocol_sha256": protocol_sha256,
         "pretrained_weight_sha256": weight_sha256,
+        "git_commit": current_git["commit"],
     }
     if identity_path.exists():
         recorded = json.loads(identity_path.read_text(encoding="utf-8"))
