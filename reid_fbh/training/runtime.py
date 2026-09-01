@@ -32,7 +32,7 @@ def sha256_file(path: Path) -> str:
 
 
 def protocol_fingerprint(protocol_root: Path) -> str:
-    """Hash every frozen v2 manifest by relative name and bytes."""
+    """Hash the frozen text protocol independent of Git checkout line endings."""
     protocol_root = Path(protocol_root).resolve()
     if not protocol_root.is_dir():
         raise FileNotFoundError(f"protocol root missing: {protocol_root}")
@@ -44,13 +44,13 @@ def protocol_fingerprint(protocol_root: Path) -> str:
         relative = path.relative_to(protocol_root).as_posix().encode("utf-8")
         digest.update(len(relative).to_bytes(4, "big"))
         digest.update(relative)
-        digest.update(path.read_bytes())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     metadata_path = protocol_root.parent / f"{protocol_root.name}.json"
     if metadata_path.is_file():
         metadata_name = f"../{metadata_path.name}".encode("utf-8")
         digest.update(len(metadata_name).to_bytes(4, "big"))
         digest.update(metadata_name)
-        digest.update(metadata_path.read_bytes())
+        digest.update(metadata_path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 

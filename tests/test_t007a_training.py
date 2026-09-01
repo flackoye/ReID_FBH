@@ -263,6 +263,34 @@ class ProtocolAndReportTestCase(unittest.TestCase):
             files[0].write_text("changed\n", encoding="utf-8")
             self.assertNotEqual(before, protocol_fingerprint(root))
 
+    def test_protocol_fingerprint_is_independent_of_checkout_line_endings(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            roots = [
+                Path(directory) / "lf_checkout" / "protocol",
+                Path(directory) / "crlf_checkout" / "protocol",
+            ]
+            for root, newline in zip(roots, (b"\n", b"\r\n")):
+                for pair in range(1, 7):
+                    pair_root = root / f"pair{pair:02d}"
+                    pair_root.mkdir(parents=True)
+                    for name in (
+                        "train.txt",
+                        "dev_query.txt",
+                        "dev_gallery.txt",
+                        "official_query.txt",
+                        "official_gallery.txt",
+                    ):
+                        (pair_root / name).write_bytes(
+                            f"pair{pair}/{name}".encode("utf-8") + newline
+                        )
+                (root.parent / f"{root.name}.json").write_bytes(
+                    b'{"protocol":"same"}' + newline
+                )
+            self.assertEqual(
+                protocol_fingerprint(roots[0]),
+                protocol_fingerprint(roots[1]),
+            )
+
     def test_compact_metrics_keeps_aggregations_but_drops_query_rows(self) -> None:
         compact = compact_metrics(
             {
