@@ -1,3 +1,13 @@
+# Global Working Guidance
+
+## Default Mechanism Discipline
+
+- By default, do not introduce new hashes or content digests, frozen contracts, baselines, or gates.
+- Add one of these mechanisms only when there is a concrete failure scenario and the proposal explains why Git history, version numbers, primary keys, transactions, unique constraints, types, and ordinary tests are each insufficient or inapplicable to prevent that failure.
+- Do not remove or weaken existing safety measures merely to simplify the system. This default governs new mechanisms; it does not invalidate safeguards or research controls that are already in force.
+- Place new hard gates only at irreversible, cross-system, security-sensitive, or formal-release boundaries.
+- Keep prerequisite and preflight checks proportionate. They must not displace the code execution, simulation, or measurement that provides the substantive evidence for the task.
+
 # Project Instructions
 
 ## Research Governance
