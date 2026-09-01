@@ -1,0 +1,23 @@
+experiment_id: D001
+kind: controlled query-only occlusion diagnostic
+split: dev
+baseline_config: configs/more/deit_small_global_baseline.yml
+checkpoint: outputs/t007/E001/best.pt
+data_root: MoRe/MoRe - Final Version
+protocol_root: protocols/more/MORE-A2B-PERPAIR-v2
+output_dir: outputs/t008/D001
+device: cuda:0
+eval_batch_size: 256
+num_workers: 0
+occlusion:
+  seed: 8008
+  fill_value_normalized: 0.0
+  positions: [upper, lower, random]
+  ratios: [0.15, 0.30, 0.45]
+bootstrap:
+  seed: 8008
+  resamples: 10000
+  confidence: 0.95
+expected_clean:
+  query_weighted_rank1: 0.9607046070460704
+  query_weighted_mAP: 0.9667134641879175

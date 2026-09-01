@@ -3,7 +3,7 @@
 > 状态日期：2026-09-01
 > 当前分支：`main`
 > 正式 baseline 运行 commit：`b6e6b63c8996b5bfddd8abbcbca5758e9084f593`
-> 当前研究闸门：G1 已通过；T007 正在完成证据归档与 Git 交接
+> 当前研究闸门：G1 已通过；正在准备 T008-C 冻结 dev 诊断 D001
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
 
@@ -80,18 +80,19 @@
 
 ## 3. 当前任务
 
-T007 的实验验收已经通过。当前只完成以下归档交接：
+T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成，当前准备 T008-C：
 
-- 将 `reports/t007_baseline.json`、任务状态和治理文档提交到 Git；
-- 保持 `outputs/`、`transfer/`、checkpoint 和原始日志被忽略；
-- 本地保留三个选中 checkpoint 和服务器证据归档，服务器副本在本地提交核验完成前不删除；
-- 用户提交并推送 T007 收口 commit 后，才发布唯一下一任务 T008。
+- 研究问题是 query-only、matched-area 的上部/下部/随机位置遮挡敏感性；
+- 固定使用 E001 seed-42、epoch-80 checkpoint，不训练、不微调、不重新挑选 seed；
+- 先冻结遮挡定义、三档强度、统计量和 H1 判定标准；
+- 遮挡器自动检查与六个 pair 的用户视觉核验均通过；
+- 任务合同和验收标准见 `docs/tasks/T008.md`。
 
 ## 4. 近期任务队列
 
 ### T008：受控遮挡现象诊断
 
-状态：未发布，等待 T007 收口 commit。
+状态：进行中；当前准备 T008-C。
 
 使用 E001 同一权重，只改变测试输入。最低实验面包括 clean、upper、lower、random，以及至少三个遮挡强度；同一 query/gallery、权重和 evaluator 下报告绝对性能与相对 clean 降幅，并保存遮挡样例做语义检查。
 
@@ -123,9 +124,10 @@ T007 的实验验收已经通过。当前只完成以下归档交接：
 
 ## 6. 下一次状态更新条件
 
-用户提交并推送 T007 收口 commit 后：
+T008-C 当前步骤：
 
-1. 发布 T008 任务文件；
-2. 先冻结遮挡生成定义、强度、作用侧和判定标准；
-3. 只用 E001 checkpoint 做 controlled diagnostic；
-4. 根据 H1 证据决定 T009 的直接近邻阅读和方法 Go / No-Go。
+1. 接入只修改 dev query 的 D001 评测入口并完成定向测试；
+2. 先精确复现 E001 clean dev，失败则停止；
+3. clean gallery 只提取一次，依次评测九个遮挡条件；
+4. 输出 per-query、per-pair、两种聚合和配对区间；
+5. D001 证据完整后再决定是否满足 official test 的冻结条件。
