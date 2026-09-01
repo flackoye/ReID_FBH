@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import torch
 
@@ -12,6 +14,7 @@ from reid_fbh.experiments.t008_diagnostic import (
     paired_bootstrap_mean,
     per_pair_means,
 )
+from tools import run_t008_dev_diagnostic
 
 
 def metrics(aps: list[float]) -> dict:
@@ -88,6 +91,21 @@ class PairedDiagnosticTestCase(unittest.TestCase):
         changed["pairs"]["pair02"]["queries"][0]["pid"] = 99
         with self.assertRaisesRegex(ValueError, "do not align"):
             paired_ap_differences(metrics([1.0, 0.75, 0.5]), changed)
+
+    def test_cli_main_passes_the_config_path_to_run(self) -> None:
+        expected = Path("custom.yml")
+        arguments = mock.Mock(config=expected)
+        with mock.patch.object(
+            run_t008_dev_diagnostic,
+            "parse_args",
+            return_value=arguments,
+        ), mock.patch.object(
+            run_t008_dev_diagnostic,
+            "run",
+            return_value=0,
+        ) as run_mock:
+            self.assertEqual(run_t008_dev_diagnostic.main(), 0)
+        run_mock.assert_called_once_with(expected)
 
 
 if __name__ == "__main__":
