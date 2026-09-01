@@ -12,7 +12,7 @@
 | T004 | MoRe 评测协议 v1 | L+E | 通过；v2 遗留进入 T006 | G0 |
 | T005 | 最小 ViT token/attention 实验 | L+E | 通过；已提交 `59d81d0` | G0 |
 | T006 | MoRe + TransReID baseline 就绪 | L+E | 通过；已提交 `b7a9778` | G0 |
-| T007 | 首个 DeiT-Small global baseline | L+R | 进行中（T007-C/S003 准备中） | G1 |
+| T007 | 首个 DeiT-Small global baseline | L+R | 通过；正式运行 commit `b6e6b63` | G1 |
 | T008 | 受控遮挡现象诊断 | L+R | 未发布 | G2 |
 | T009 | 直接近邻与方法 Go / No-Go | L+R+P | 未发布 | G3 |
 

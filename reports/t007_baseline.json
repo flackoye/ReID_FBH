@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "task": "T007",
+  "gate": "G1",
+  "kind": "three-seed frozen DeiT-Small global baseline",
+  "formal_git_commit": "b6e6b63c8996b5bfddd8abbcbca5758e9084f593",
+  "protocol": {
+    "name": "MORE-A2B-PERPAIR-v2",
+    "sha256": "86c077c2368ac7f674933f597f06cf25b61172f590fe42f36ee5dd2cb6a5c32f",
+    "direction": "camA query to camB gallery within each pair",
+    "distractors": false
+  },
+  "model": {
+    "name": "deit_small_patch16_224_TransReID",
+    "branch": "global",
+    "input_shape": [256, 128],
+    "feature_dimension": 384,
+    "jpm": false,
+    "sie": false,
+    "reranking": false,
+    "pretrained_weight_sha256": "649709d94f9fd790ea86c16f99d788e709b86a1f64315a19d887895f9948fb09"
+  },
+  "training": {
+    "epochs": 120,
+    "batch_size": 64,
+    "instances_per_identity": 4,
+    "optimizer_updates_per_seed": 14651,
+    "cuda_peak_allocated_mib": 2222.4,
+    "all_metrics_finite": true,
+    "measured_runtime": {
+      "boundary": "sum of recorded train epochs, periodic dev feature extraction, two frozen dev repeats, and one official feature extraction; excludes process startup, model construction, checkpoint IO, upload, idle time, and platform billing overhead",
+      "E001_seconds": 1267.08,
+      "E002_seconds": 1260.59,
+      "E003_seconds": 1292.88,
+      "three_seed_gpu_hours_lower_bound": 1.061264,
+      "three_seed_cost_cny_lower_bound_at_1_88_per_hour": 1.995176
+    },
+    "checkpoint_selection": "highest full-dev query-weighted mAP; ties select earlier epoch",
+    "environment": {
+      "gpu": "NVIDIA GeForce RTX 4090 D",
+      "python": "3.10.20",
+      "torch": "2.6.0+cu124",
+      "compiled_cuda": "12.4"
+    }
+  },
+  "experiments": {
+    "E001": {
+      "seed": 42,
+      "config_sha256": "b986b8cfc4986fcf36f056e20deb3ef3ac4dd7eea398f147bd40f30041f6e140",
+      "selected_epoch": 80,
+      "checkpoint_sha256": "f73093f2c04fbfc83045f1b77542690d949abda970056b79eb489697d50f2362",
+      "dev": {"rank1": 0.9607046070460704, "mAP": 0.9667134641879175},
+      "official": {"rank1": 0.8699098114238863, "mAP": 0.89099397721314}
+    },
+    "E002": {
+      "seed": 43,
+      "config_sha256": "2fb30e2ea5bb5faa2a7f532bc9b29f135e243e4bd20746996a508d362203ba0f",
+      "selected_epoch": 70,
+      "checkpoint_sha256": "645957e8aa1089f8a772bc301b21621e4d46dfa09c8f77d6cef00ad0cef33111",
+      "dev": {"rank1": 0.948509485094851, "mAP": 0.9587066487426842},
+      "official": {"rank1": 0.8770155780267833, "mAP": 0.8945710159106174}
+    },
+    "E003": {
+      "seed": 44,
+      "config_sha256": "f4f6fe50f08ed531634f5deb4cc33ddf3637053c451564b7d0d34a7a9762db09",
+      "selected_epoch": 90,
+      "checkpoint_sha256": "2416594d6e63e2c532a4ae00040ab9865ec62c1efb14c7e7ee00fe8dfd27746a",
+      "dev": {"rank1": 0.962059620596206, "mAP": 0.9672683227812331},
+      "official": {"rank1": 0.8797485651817436, "mAP": 0.8993138707434185}
+    }
+  },
+  "dev_aggregates": {
+    "query_weighted_rank1": {"mean": 0.9570912375790425, "sample_std": 0.007462832719899831},
+    "query_weighted_mAP": {"mean": 0.9642294785706116, "sample_std": 0.004790950218466843},
+    "pair_macro_rank1": {"mean": 0.9669116391490404, "sample_std": 0.009236842424692042},
+    "pair_macro_mAP": {"mean": 0.9705697611386903, "sample_std": 0.003912986793414332}
+  },
+  "official": {
+    "query_shape": [3659, 384],
+    "gallery_shape": [3450, 384],
+    "aggregates": {
+      "query_weighted_rank1": {"mean": 0.875557984877471, "sample_std": 0.005078750064595522},
+      "query_weighted_mAP": {"mean": 0.8949596212890586, "sample_std": 0.004173537791120101},
+      "pair_macro_rank1": {"mean": 0.9023911452206468, "sample_std": 0.00367220997303382},
+      "pair_macro_mAP": {"mean": 0.9165906152933876, "sample_std": 0.004374025675478549}
+    },
+    "per_seed_pairs": {
+      "E001": {
+        "pair01": {"queries": 137, "gallery": 139, "rank1": 0.8978102189781022, "mAP": 0.9176439697289989},
+        "pair02": {"queries": 55, "gallery": 63, "rank1": 0.9454545454545454, "mAP": 0.9448051918636668},
+        "pair03": {"queries": 84, "gallery": 81, "rank1": 0.9404761904761905, "mAP": 0.9390920272895268},
+        "pair04": {"queries": 1251, "gallery": 1152, "rank1": 0.8880895283772982, "mAP": 0.9053121622892649},
+        "pair05": {"queries": 1394, "gallery": 1292, "rank1": 0.836441893830703, "mAP": 0.8679624957725983},
+        "pair06": {"queries": 738, "gallery": 723, "rank1": 0.8834688346883469, "mAP": 0.8957947002632952}
+      },
+      "E002": {
+        "pair01": {"queries": 137, "gallery": 139, "rank1": 0.8832116788321168, "mAP": 0.9085769298737937},
+        "pair02": {"queries": 55, "gallery": 63, "rank1": 0.9636363636363636, "mAP": 0.96601731560447},
+        "pair03": {"queries": 84, "gallery": 81, "rank1": 0.9404761904761905, "mAP": 0.9523431601978484},
+        "pair04": {"queries": 1251, "gallery": 1152, "rank1": 0.8776978417266187, "mAP": 0.9015873159742732},
+        "pair05": {"queries": 1394, "gallery": 1292, "rank1": 0.8629842180774749, "mAP": 0.877771647566852},
+        "pair06": {"queries": 738, "gallery": 723, "rank1": 0.8875338753387534, "mAP": 0.8999093780723125}
+      },
+      "E003": {
+        "pair01": {"queries": 137, "gallery": 139, "rank1": 0.8978102189781022, "mAP": 0.9297683297717658},
+        "pair02": {"queries": 55, "gallery": 63, "rank1": 0.9272727272727272, "mAP": 0.9345021665096283},
+        "pair03": {"queries": 84, "gallery": 81, "rank1": 0.9761904761904762, "mAP": 0.9663832216035753},
+        "pair04": {"queries": 1251, "gallery": 1152, "rank1": 0.8960831334932055, "mAP": 0.9130420819320213},
+        "pair05": {"queries": 1394, "gallery": 1292, "rank1": 0.8522238163558106, "mAP": 0.8783078195854228},
+        "pair06": {"queries": 738, "gallery": 723, "rank1": 0.8861788617886179, "mAP": 0.8998111613816645}
+      }
+    }
+  },
+  "determinism": {
+    "two_independent_dev_evaluations_exact_per_checkpoint": true,
+    "all_three_registered_seeds_retained": true,
+    "configuration_frozen_before_official_test": true,
+    "official_test_used_for_tuning": false
+  },
+  "evidence": {
+    "official_freeze_sha256": "53bb25a451122e154333306175b8ed2608f13700f2440dee171295152937bfe1",
+    "official_summary_sha256": "0502400d15cff2bda9cae84fe9234d791179b6851bbdac13be6fa6ed11237675",
+    "server_evidence_archive_sha256": "8f59e793592533cd3323f1f6113193f9b457d1bc834d70100dda154903a10445",
+    "selected_checkpoints_archive_sha256": "d5f059245a62700bcaa7d661fff4c7f8609bb2f84c21bd6c9d2f538ccde9cc49",
+    "selected_checkpoints_and_raw_logs_git_ignored": true
+  },
+  "research_conclusion": {
+    "classification": "supports the pre-registered T007 baseline hypothesis",
+    "supported": "the frozen global baseline trains without numerical failure, generalizes to unseen identities, and is stable across three seeds",
+    "not_supported": "no conclusion about occlusion, regional reliability, candidate methods, multimodal extensions, or novelty"
+  }
+}
