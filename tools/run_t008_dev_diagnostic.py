@@ -1,4 +1,4 @@
-"""Run the pre-registered T008 D001 full-dev query occlusion diagnostic."""
+"""Run a frozen T008 query-only occlusion diagnostic."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ from reid_fbh.experiments.t008_diagnostic import (
     paired_bootstrap_mean,
     per_pair_means,
 )
+from reid_fbh.experiments.t008_freeze import validate_official_freeze
 from reid_fbh.training.checkpoint import load_model_checkpoint
 from reid_fbh.training.config import (
     config_fingerprint,
@@ -94,9 +95,11 @@ def validate_contract(spec: dict) -> None:
         for position in spec["occlusion"]["positions"]
         for ratio in spec["occlusion"]["ratios"]
     }
+    split = spec.get("split")
+    expected_experiment = {"dev": "D001", "official": "D002"}.get(split)
     checks = {
-        "experiment_is_D001": spec.get("experiment_id") == "D001",
-        "split_is_dev": spec.get("split") == "dev",
+        "experiment_matches_split": spec.get("experiment_id") == expected_experiment,
+        "split_is_supported": split in {"dev", "official"},
         "conditions_match": actual_conditions == expected_conditions,
         "occlusion_seed_is_8008": int(spec["occlusion"]["seed"]) == 8008,
         "fill_is_normalized_zero": float(
@@ -109,7 +112,7 @@ def validate_contract(spec: dict) -> None:
     }
     failed = [name for name, passed in checks.items() if not passed]
     if failed:
-        raise ValueError(f"T008 D001 configuration checks failed: {failed}")
+        raise ValueError(f"T008 diagnostic configuration checks failed: {failed}")
 
 
 def write_per_query_csv(
@@ -157,15 +160,25 @@ def run(spec_path: Path) -> int:
     spec_path = spec_path.resolve()
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     if not isinstance(spec, dict):
-        raise TypeError("D001 configuration must be a mapping")
+        raise TypeError("T008 diagnostic configuration must be a mapping")
     validate_contract(spec)
+    split = str(spec["split"])
+    experiment_id = str(spec["experiment_id"])
+    if split == "official":
+        validate_official_freeze(
+            project_root=PROJECT_ROOT,
+            spec_path=spec_path,
+            spec=spec,
+        )
     if not torch.cuda.is_available():
-        raise RuntimeError("D001 requires one CUDA GPU")
+        raise RuntimeError(f"{experiment_id} requires one CUDA GPU")
 
     output_dir = resolve_project_path(spec["output_dir"])
     summary_path = output_dir / "summary.json"
     if summary_path.exists():
-        raise FileExistsError(f"refusing to overwrite completed D001: {summary_path}")
+        raise FileExistsError(
+            f"refusing to overwrite completed {experiment_id}: {summary_path}"
+        )
     output_dir.mkdir(parents=True, exist_ok=True)
 
     baseline_config_path = resolve_project_path(spec["baseline_config"])
@@ -190,14 +203,16 @@ def run(spec_path: Path) -> int:
         relabel=True,
         validate_paths=False,
     )
+    query_manifest = "dev_query.txt" if split == "dev" else "official_query.txt"
+    gallery_manifest = "dev_gallery.txt" if split == "dev" else "official_gallery.txt"
     query_dataset = MoreDataset(
         data_root,
-        pair_manifests(protocol_root, "dev_query.txt"),
+        pair_manifests(protocol_root, query_manifest),
         transform=transform,
     )
     gallery_dataset = MoreDataset(
         data_root,
-        pair_manifests(protocol_root, "dev_gallery.txt"),
+        pair_manifests(protocol_root, gallery_manifest),
         transform=transform,
     )
     batch_size = int(spec["eval_batch_size"])
@@ -231,9 +246,9 @@ def run(spec_path: Path) -> int:
         map_location=device,
     )
 
-    print("D001 extracting clean gallery once")
+    print(f"{experiment_id} extracting clean {split} gallery once")
     gallery = extract_features(model, gallery_loader, device)
-    print("D001 evaluating clean dev query")
+    print(f"{experiment_id} evaluating clean {split} query")
     clean_query = extract_features(model, query_loader, device)
     clean_metrics = evaluate_features(clean_query, gallery)
     expected = spec["expected_clean"]
@@ -244,7 +259,7 @@ def run(spec_path: Path) -> int:
     ):
         failure = {
             "status": "invalid",
-            "reason": "clean dev does not exactly reproduce T007 E001",
+            "reason": f"clean {split} does not exactly reproduce T007 E001",
             "expected": expected,
             "observed": observed_clean,
         }
@@ -254,7 +269,7 @@ def run(spec_path: Path) -> int:
     condition_metrics = {}
     condition_timings = {}
     for condition in T008_OCCLUSION_CONDITIONS:
-        print(f"D001 evaluating {condition.name}")
+        print(f"{experiment_id} evaluating {condition.name}")
         dataset = OccludedQueryDataset(
             query_dataset,
             condition,
@@ -327,8 +342,8 @@ def run(spec_path: Path) -> int:
         "experiment_id": spec["experiment_id"],
         "kind": spec["kind"],
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "split": "dev",
-        "official_test_evaluated": False,
+        "split": split,
+        "official_test_evaluated": split == "official",
         "model_parameters_updated": False,
         "gallery_modified": False,
         "gallery_feature_extractions": 1,

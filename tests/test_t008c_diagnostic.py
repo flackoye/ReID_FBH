@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 import torch
+import yaml
 
 from reid_fbh.experiments.t008_diagnostic import (
     ordered_query_rows,
@@ -106,6 +107,20 @@ class PairedDiagnosticTestCase(unittest.TestCase):
         ) as run_mock:
             self.assertEqual(run_t008_dev_diagnostic.main(), 0)
         run_mock.assert_called_once_with(expected)
+
+    def test_dev_and_official_contracts_are_both_frozen(self) -> None:
+        for relative in (
+            "configs/more/t008_dev_occlusion.yml",
+            "configs/more/t008_official_occlusion.yml",
+        ):
+            spec = yaml.safe_load(Path(relative).read_text(encoding="utf-8"))
+            run_t008_dev_diagnostic.validate_contract(spec)
+        official = yaml.safe_load(
+            Path("configs/more/t008_official_occlusion.yml").read_text(encoding="utf-8")
+        )
+        official["experiment_id"] = "D001"
+        with self.assertRaisesRegex(ValueError, "experiment_matches_split"):
+            run_t008_dev_diagnostic.validate_contract(official)
 
 
 if __name__ == "__main__":

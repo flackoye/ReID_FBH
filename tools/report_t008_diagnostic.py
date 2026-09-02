@@ -35,6 +35,14 @@ def load_query_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def portable_path(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
 def mean(values: list[float]) -> float:
     if not values or not all(math.isfinite(value) for value in values):
         raise ValueError("means require non-empty finite values")
@@ -169,10 +177,11 @@ def render_aggregate_svg(summary: dict[str, Any]) -> str:
     def y_at(value: float) -> float:
         return top + plot_h * (1.0 - value / max_y)
 
+    label = f"T008 {summary.get('experiment_id', 'diagnostic')} {summary.get('split', 'split')}"
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
-        svg_text(50, 42, "T008 D001 dev: query-weighted mAP degradation", font_size="24", font_family="sans-serif", font_weight="600"),
+        svg_text(50, 42, f"{label}: query-weighted mAP degradation", font_size="24", font_family="sans-serif", font_weight="600"),
         svg_text(50, 68, "Same E001 checkpoint and clean gallery; only query occlusion changes", font_size="14", font_family="sans-serif", fill="#555"),
     ]
     for tick in range(0, 37, 5):
@@ -215,10 +224,11 @@ def render_pair_gap_svg(summary: dict[str, Any]) -> str:
 
     pair_names = sorted(summary["upper_lower_gap"]["s15"]["per_pair_gap"])
     palette = ("#264653", "#2a9d8f", "#8ab17d", "#e9c46a", "#f4a261", "#e76f51")
+    label = f"T008 {summary.get('experiment_id', 'diagnostic')} {summary.get('split', 'split')}"
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
-        svg_text(50, 42, "T008 D001 dev: upper-minus-lower AP gap by camera pair", font_size="24", font_family="sans-serif", font_weight="600"),
+        svg_text(50, 42, f"{label}: upper-minus-lower AP gap by camera pair", font_size="24", font_family="sans-serif", font_weight="600"),
         svg_text(50, 68, "Positive means upper occlusion is more damaging than matched-area lower occlusion", font_size="14", font_family="sans-serif", fill="#555"),
     ]
     for tick in (-15, -10, -5, 0, 5, 10, 15, 20, 25):
@@ -249,7 +259,7 @@ def render_pair_gap_svg(summary: dict[str, Any]) -> str:
 
 def markdown_report(summary: dict[str, Any], audit: dict[str, Any]) -> str:
     lines = [
-        "# T008 D001 dev diagnostic",
+        f"# T008 {summary['experiment_id']} {summary['split']} diagnostic",
         "",
         f"- Run status: `{summary['status']}`",
         f"- Source commit: `{summary['git']['commit']}`",
@@ -305,8 +315,8 @@ def run(summary_path: Path, per_query_path: Path, output_dir: Path) -> int:
     audit = {
         "schema_version": 1,
         "status": "pass",
-        "source_summary": str(summary_path.resolve()),
-        "source_per_query": str(per_query_path.resolve()),
+        "source_summary": portable_path(summary_path),
+        "source_per_query": portable_path(per_query_path),
         "core_statistics_recomputed_from_csv": True,
         "bootstrap_intervals_recomputed_from_csv": True,
         "recomputed": recomputed,

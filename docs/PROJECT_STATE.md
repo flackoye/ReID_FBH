@@ -1,9 +1,9 @@
 # ReID_FBH 项目状态
 
-> 状态日期：2026-09-01
+> 状态日期：2026-09-02
 > 当前分支：`main`
 > 正式 baseline 运行 commit：`b6e6b63c8996b5bfddd8abbcbca5758e9084f593`
-> 当前研究闸门：G1 已通过；T008-C 已产生 D001 提交前 dev 结果，G2 尚未关闭
+> 当前研究闸门：G1 已通过；T008-C clean dev 诊断支持 H1，G2 等待 official 验证
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
 
@@ -80,7 +80,7 @@
 
 ## 3. 当前任务
 
-T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产生一次提交前 D001：
+T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产生 clean-worktree D001：
 
 - 研究问题是 query-only、matched-area 的上部/下部/随机位置遮挡敏感性；
 - 固定使用 E001 seed-42、epoch-80 checkpoint，不训练、不微调、不重新挑选 seed；
@@ -89,14 +89,15 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 - E001 clean dev 精确复现，738 个 query、679 个 clean gallery 完成全部九个遮挡条件；
 - 三档 upper-minus-lower mAP gap 分别为 `0.030631 / 0.074787 / 0.184823`，95% 配对区间均排除 0，pair 同向数为 `4/6、4/6、5/6`；
 - 独立从 per-query CSV 复算核心均值和 12 组 bootstrap 区间均与报告逐值一致，预注册机器判定为 `supports_H1`；
-- 本次运行记录 `git dirty=true`，因此只作为预备诊断结果；提交当前修复后必须 clean-worktree 重跑，G2 仍未关闭；
+- clean D001 来自 commit `64b7a797f9730ddd74533589a492236513cea618`，记录 `git dirty=false`；其全部指标与保留的提交前运行逐字段一致，per-query CSV 的 SHA256 也一致；
+- 轻量审计、紧凑报告及 aggregate/per-pair SVG 已进入 `reports/t008/dev/`；G2 仍需冻结后的 official 验证；
 - 任务合同和验收标准见 `docs/tasks/T008.md`。
 
 ## 4. 近期任务队列
 
 ### T008：受控遮挡现象诊断
 
-状态：进行中；T008-C 提交前结果支持 H1，等待干净复现及 T008-D。
+状态：进行中；T008-C clean dev 结果支持 H1，正在准备 T008-D。
 
 使用 E001 同一权重，只改变测试输入。最低实验面包括 clean、upper、lower、random，以及至少三个遮挡强度；同一 query/gallery、权重和 evaluator 下报告绝对性能与相对 clean 降幅，并保存遮挡样例做语义检查。
 
@@ -121,17 +122,17 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 | 训练/恢复 | 已验证 | overfit、完整训练、checkpoint、RNG/optimizer/scheduler/scaler 恢复证据完整 |
 | 指标实现 | 已验证 | 人工样例、负向测试、真实 per-pair 与两种聚合一致 |
 | baseline | 1 个可信基线 | DeiT-Small global，三个 seed 的 dev/official 结果已冻结 |
-| 遮挡现象证据 | 初步支持 | E001 dev 提交前 D001 满足预注册 H1 标准；dirty worktree，尚未完成 official 验证 |
+| 遮挡现象证据 | dev 支持 | E001 clean-worktree D001 满足预注册 H1 标准；尚未完成 official 验证 |
 | 方法证据 | 0 | 不允许声称候选方法有效 |
 | 创新性判断 | 初步高风险 | AMLFF-Net 等仅构成碰撞预警，完整矩阵留待 T009 |
 | 多模态 | 未激活 | 不在当前主线 |
 
 ## 6. 下一次状态更新条件
 
-T008-C 当前步骤：
+T008-D 当前步骤：
 
-1. 审查并提交当前 CLI/跨平台协议指纹修复、统计报告工具和任务记录；
-2. 在 clean worktree 上重新运行 D001，不覆盖当前提交前输出；
-3. 复算 per-query 统计并生成 aggregate/per-pair 图；
-4. 将干净结果冻结为轻量报告；
-5. 满足冻结条件后才进入 T008-D，一次性运行完整 official 条件。
+1. 审查并提交 official 配置、入口、冻结检查、定向测试和 clean dev 轻量报告；
+2. clean worktree 上运行 `tools/freeze_t008_official.py`；
+3. 确认 freeze 身份与当前 commit、D001 证据、E001 checkpoint 和协议一致；
+4. 一次性运行 D002 的 clean + 九个 official query 遮挡条件；
+5. 独立复算、生成图表并进入 T008-E 研究判定。
