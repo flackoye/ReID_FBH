@@ -91,6 +91,8 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 - 独立从 per-query CSV 复算核心均值和 12 组 bootstrap 区间均与报告逐值一致，预注册机器判定为 `supports_H1`；
 - clean D001 来自 commit `64b7a797f9730ddd74533589a492236513cea618`，记录 `git dirty=false`；其全部指标与保留的提交前运行逐字段一致，per-query CSV 的 SHA256 也一致；
 - 轻量审计、紧凑报告及 aggregate/per-pair SVG 已进入 `reports/t008/dev/`；G2 仍需冻结后的 official 验证；
+- D002 首次 clean gate 在运行任何遮挡条件前停止：本机 Rank-1 与 4090D E001 完全一致，mAP 高 `0.0000369061`；T007 原独立入口在同一 RTX 3050 上逐位复现该本机值，排除了 D002 遮挡入口错误；
+- 执行修订保留 4090D 值为论文 baseline，并把两条独立入口复现的 RTX 3050 clean 值冻结为本机 D002 门槛；H1、checkpoint、九个条件和统计规则均未改变；
 - 任务合同和验收标准见 `docs/tasks/T008.md`。
 
 ## 4. 近期任务队列
@@ -131,8 +133,8 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 
 T008-D 当前步骤：
 
-1. 审查并提交 official 配置、入口、冻结检查、定向测试和 clean dev 轻量报告；
-2. clean worktree 上运行 `tools/freeze_t008_official.py`；
+1. 审查并提交 official clean gate 的跨硬件执行修订；
+2. clean worktree 上重新运行 `tools/freeze_t008_official.py`；
 3. 确认 freeze 身份与当前 commit、D001 证据、E001 checkpoint 和协议一致；
 4. 一次性运行 D002 的 clean + 九个 official query 遮挡条件；
 5. 独立复算、生成图表并进入 T008-E 研究判定。

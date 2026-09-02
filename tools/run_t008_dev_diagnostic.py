@@ -259,7 +259,7 @@ def run(spec_path: Path) -> int:
     ):
         failure = {
             "status": "invalid",
-            "reason": f"clean {split} does not exactly reproduce T007 E001",
+            "reason": f"clean {split} does not exactly reproduce its frozen execution reference",
             "expected": expected,
             "observed": observed_clean,
         }

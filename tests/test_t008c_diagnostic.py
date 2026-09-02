@@ -122,6 +122,25 @@ class PairedDiagnosticTestCase(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "experiment_matches_split"):
             run_t008_dev_diagnostic.validate_contract(official)
 
+    def test_official_clean_amendment_preserves_both_hardware_references(self) -> None:
+        official = yaml.safe_load(
+            Path("configs/more/t008_official_occlusion.yml").read_text(encoding="utf-8")
+        )
+        local = official["expected_clean"]
+        server = official["reference_clean_4090d"]
+        self.assertEqual(local["query_weighted_rank1"], server["query_weighted_rank1"])
+        self.assertNotEqual(local["query_weighted_mAP"], server["query_weighted_mAP"])
+        self.assertLess(
+            abs(local["query_weighted_mAP"] - server["query_weighted_mAP"]),
+            1e-4,
+        )
+        self.assertEqual(
+            official["clean_gate_amendment"][
+                "occlusion_conditions_evaluated_before_amendment"
+            ],
+            0,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

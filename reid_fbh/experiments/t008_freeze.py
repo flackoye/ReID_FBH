@@ -56,6 +56,8 @@ def build_official_identity(
         "conditions": spec["occlusion"],
         "bootstrap": spec["bootstrap"],
         "expected_clean": spec["expected_clean"],
+        "reference_clean_4090d": spec["reference_clean_4090d"],
+        "clean_gate_amendment": spec["clean_gate_amendment"],
     }
 
 

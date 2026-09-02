@@ -24,4 +24,15 @@ bootstrap:
   confidence: 0.95
 expected_clean:
   query_weighted_rank1: 0.8699098114238863
+  query_weighted_mAP: 0.8910308832663612
+reference_clean_4090d:
+  query_weighted_rank1: 0.8699098114238863
   query_weighted_mAP: 0.89099397721314
+  source: outputs/t007/E001/official.json
+clean_gate_amendment:
+  reason: cross-hardware feature arithmetic changed a small number of AP ranks
+  local_gpu: NVIDIA GeForce RTX 3050 4GB Laptop GPU
+  independently_reproduced_by:
+    - tools/run_t008_official_diagnostic.py
+    - tools/evaluate_more_checkpoint.py
+  occlusion_conditions_evaluated_before_amendment: 0
