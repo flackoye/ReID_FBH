@@ -336,7 +336,9 @@ def run(summary_path: Path, per_query_path: Path, output_dir: Path) -> int:
     (output_dir / "report.md").write_text(
         markdown_report(summary, audit), encoding="utf-8"
     )
-    print("T008 D001 report audit passed")
+    print(
+        f"T008 {summary['experiment_id']} {summary['split']} report audit passed"
+    )
     print(f"hypothesis: {hypothesis['classification']}")
     print(f"evidence status: {audit['evidence_status']}")
     print(f"output: {output_dir.resolve()}")

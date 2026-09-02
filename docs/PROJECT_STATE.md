@@ -3,7 +3,7 @@
 > 状态日期：2026-09-02
 > 当前分支：`main`
 > 正式 baseline 运行 commit：`b6e6b63c8996b5bfddd8abbcbca5758e9084f593`
-> 当前研究闸门：G1 已通过；T008-C clean dev 诊断支持 H1，G2 等待 official 验证
+> 当前研究闸门：G2 证据通过；T008 等待最终轻量证据提交后关闭
 
 本文件只记录当前事实和近期队列。研究原则见 `RESEARCH_CHARTER.md`，工作方式见 `RESEARCH_WORKFLOW.md`。
 
@@ -93,13 +93,16 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 - 轻量审计、紧凑报告及 aggregate/per-pair SVG 已进入 `reports/t008/dev/`；G2 仍需冻结后的 official 验证；
 - D002 首次 clean gate 在运行任何遮挡条件前停止：本机 Rank-1 与 4090D E001 完全一致，mAP 高 `0.0000369061`；T007 原独立入口在同一 RTX 3050 上逐位复现该本机值，排除了 D002 遮挡入口错误；
 - 执行修订保留 4090D 值为论文 baseline，并把两条独立入口复现的 RTX 3050 clean 值冻结为本机 D002 门槛；H1、checkpoint、九个条件和统计规则均未改变；
+- 修订后的 D002 来自 clean commit `604d49d2b255715ef440a2ad2ebbb873c41d5ede`，完成 3,659 official query、3,450 clean gallery 及九个遮挡条件；
+- official 三档 upper-minus-lower mAP gap 为 `0.038300 / 0.114334 / 0.245804`，95% 配对区间均排除 0，pair 同向数为 `5/6、5/6、6/6`；
+- dev 与 official 在三档强度下均呈 `upper > random > lower` 的降幅顺序，且每个位置随遮挡强度单调恶化；T008 按预注册规则支持 H1；
 - 任务合同和验收标准见 `docs/tasks/T008.md`。
 
 ## 4. 近期任务队列
 
 ### T008：受控遮挡现象诊断
 
-状态：进行中；T008-C clean dev 结果支持 H1，正在准备 T008-D。
+状态：结果完成；G2 证据通过，等待 T008 最终轻量证据提交。
 
 使用 E001 同一权重，只改变测试输入。最低实验面包括 clean、upper、lower、random，以及至少三个遮挡强度；同一 query/gallery、权重和 evaluator 下报告绝对性能与相对 clean 降幅，并保存遮挡样例做语义检查。
 
@@ -124,17 +127,16 @@ T008-A 的预注册和 T008-B 的遮挡视觉核验已经完成；T008-C 已产�
 | 训练/恢复 | 已验证 | overfit、完整训练、checkpoint、RNG/optimizer/scheduler/scaler 恢复证据完整 |
 | 指标实现 | 已验证 | 人工样例、负向测试、真实 per-pair 与两种聚合一致 |
 | baseline | 1 个可信基线 | DeiT-Small global，三个 seed 的 dev/official 结果已冻结 |
-| 遮挡现象证据 | dev 支持 | E001 clean-worktree D001 满足预注册 H1 标准；尚未完成 official 验证 |
+| 遮挡现象证据 | dev + official 支持 | D001/D002 均满足预注册 H1 标准；人工水平带与单 E001 checkpoint 边界保留 |
 | 方法证据 | 0 | 不允许声称候选方法有效 |
 | 创新性判断 | 初步高风险 | AMLFF-Net 等仅构成碰撞预警，完整矩阵留待 T009 |
 | 多模态 | 未激活 | 不在当前主线 |
 
 ## 6. 下一次状态更新条件
 
-T008-D 当前步骤：
+T008-E 当前步骤：
 
-1. 审查并提交 official clean gate 的跨硬件执行修订；
-2. clean worktree 上重新运行 `tools/freeze_t008_official.py`；
-3. 确认 freeze 身份与当前 commit、D001 证据、E001 checkpoint 和协议一致；
-4. 一次性运行 D002 的 clean + 九个 official query 遮挡条件；
-5. 独立复算、生成图表并进入 T008-E 研究判定。
+1. 审查 official 轻量报告、两张图与 T008 结论；
+2. 确认原始 D001/D002 CSV、summary、freeze 和失败备份继续由 `outputs/` 忽略；
+3. 将 T008 结果文档与报告作为独立提交；
+4. 提交后关闭 T008/G2，再发布 T009 直接近邻与创新性 Go / No-Go。
